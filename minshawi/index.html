@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ef">
+<title>الشيخ محمد صديق المنشاوي — القرآن كامل</title>
+<style>
+  :root{
+    --bg:#f7f5ef; --card:#ffffff; --ink:#17211c; --muted:#6b7a72;
+    --accent:#1f6f54; --accent-soft:#e6f1ec; --line:#e3ded2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Noto Naskh Arabic","Amiri",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    -webkit-text-size-adjust:100%;
+  }
+  .app{height:100dvh;height:100vh;display:flex;flex-direction:column;max-width:640px;margin:0 auto}
+  header{flex:none;padding:20px 18px 8px}
+  h1{font-size:20px;margin:0 0 6px;font-weight:700}
+  .sub{margin:0;color:var(--muted);font-size:13px}
+  nav{flex:none;display:flex;gap:6px;padding:10px 18px 10px}
+  nav button{
+    flex:1 1 0;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:9px 6px;border-radius:999px;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap;
+  }
+  nav button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .hint{flex:none;margin:0;padding:0 18px 10px;color:var(--muted);font-size:12px}
+  main{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 18px 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+  .s{
+    display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px;font-family:inherit;font-size:14px;color:var(--ink);
+    cursor:pointer;text-align:right;line-height:1.2;
+  }
+  .s .n{
+    flex:0 0 auto;min-width:26px;height:26px;border-radius:8px;background:var(--accent-soft);
+    color:var(--accent);font-size:12px;display:flex;align-items:center;justify-content:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .s[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+  .s[aria-current="true"] .n{background:var(--accent);color:#fff}
+  .credit{color:var(--muted);font-size:12px;text-align:center;padding:14px 0 6px;margin:0}
+  .credit a{color:var(--accent);text-decoration:none}
+  .player{
+    flex:none;background:var(--card);border-top:1px solid var(--line);
+    padding:10px 18px calc(10px + env(safe-area-inset-bottom));
+  }
+  .now{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+  .now b{font-size:14px;font-weight:600}
+  .now span{font-size:12px;color:var(--muted)}
+  audio{width:100%;height:38px;display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>الشيخ محمد صديق المنشاوي</h1>
+    <p class="sub">القرآن الكريم كامل — ١١٤ سورة</p>
+  </header>
+  <nav id="tabs" role="tablist" aria-label="المصاحف"></nav>
+  <p class="hint" id="hint"></p>
+  <main id="scroll">
+    <div class="grid" id="list"></div>
+    <p class="credit">الصوت من <a href="https://mp3quran.net" target="_blank" rel="noopener">MP3Quran.net</a></p>
+  </main>
+  <div class="player">
+    <div class="now"><b id="nowTitle">اختار سورة</b><span id="nowMeta"></span></div>
+    <audio id="audio" controls preload="metadata" playsinline></audio>
+  </div>
+</div>
+<script>
+const SURAHS = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدّخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الإنفطار","المطففين","الإنشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+const COLLECTIONS = [
+  { k:'mujawwad', name:'المصحف المجود', short:'مجود', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/' },
+  { k:'murattal', name:'المصحف المرتل', short:'مرتل', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/' },
+  { k:'muallim',  name:'المصحف المعلم', short:'معلم', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/' },
+  { k:'old',      name:'تسجيل ١٩٦٧',    short:'١٩٦٧', base:'https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/' }
+];
+const AR = (n) => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const pad = (n) => String(n).padStart(3,'0');
+const audio = document.getElementById('audio');
+const list = document.getElementById('list');
+const tabs = document.getElementById('tabs');
+const nowTitle = document.getElementById('nowTitle');
+const nowMeta = document.getElementById('nowMeta');
+const hint = document.getElementById('hint');
+let current = COLLECTIONS[0], currentSurah = null;
+
+function params(){
+  const p = new URLSearchParams(location.search);
+  const c = COLLECTIONS.find(x => x.k === p.get('c')) || COLLECTIONS[0];
+  const s = parseInt(p.get('s') || '0', 10);
+  return { c, s: (s >= 1 && s <= 114) ? s : null };
+}
+function setUrl(c, s){
+  try { history.replaceState(null, '', '?c=' + c.k + (s ? '&s=' + s : '')); } catch(e) {}
+}
+function renderTabs(){
+  tabs.innerHTML = '';
+  COLLECTIONS.forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.textContent = c.short; b.title = c.name;
+    b.setAttribute('aria-selected', String(c.k === current.k));
+    b.onclick = () => {
+      current = c; currentSurah = null;
+      audio.pause(); audio.removeAttribute('src'); audio.load();
+      nowTitle.textContent = 'اختار سورة'; nowMeta.textContent = '';
+      renderTabs(); renderList(); setUrl(c, null);
+      document.getElementById('scroll').scrollTop = 0;
+    };
+    tabs.appendChild(b);
+  });
+}
+function renderList(){
+  list.innerHTML = '';
+  SURAHS.forEach((name, i) => {
+    const n = i + 1;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 's';
+    if (n === currentSurah) b.setAttribute('aria-current', 'true');
+    const num = document.createElement('span'); num.className = 'n'; num.textContent = AR(n);
+    const label = document.createElement('span'); label.textContent = name;
+    b.append(num, label);
+    b.onclick = () => play(n);
+    list.appendChild(b);
+  });
+}
+function play(n){
+  currentSurah = n;
+  audio.src = current.base + pad(n) + '.mp3';
+  audio.play().catch(() => {});
+  nowTitle.textContent = 'سورة ' + SURAHS[n-1];
+  nowMeta.textContent = current.name;
+  renderList();
+  setUrl(current, n);
+  const el = document.querySelector('.s[aria-current="true"]');
+  if (el) el.scrollIntoView({ block:'nearest' });
+}
+audio.addEventListener('ended', () => { if (currentSurah && currentSurah < 114) play(currentSurah + 1); });
+const start = params();
+current = start.c;
+renderTabs();
+renderList();
+hint.textContent = 'اختار المصحف والسورة، والصوت بيتحمّل من mp3quran مباشرة.';
+if (start.s) play(start.s);
+</script>
+</body>
+</html>
