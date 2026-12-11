@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مقاسات الكتاب على أمازون KDP</title>
+<meta name="description" content="أداة تحسب مقاس غلاف الكتاب والكعب والهوامش الداخلية حسب قواعد أمازون KDP، وتنزّل قالبًا بمقاس الغلاف.">
+<style>
+:root{
+  --bg:#f7f3ec; --card:#fffdf9; --ink:#1d1a17; --muted:#6b6259;
+  --line:#e6ddd0; --accent:#8a3b2e; --accent-soft:#f3e6e1; --ok:#0f6b5c; --warn:#8a5a12;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  font-size:16px; line-height:1.7; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 48px}
+header{padding:10px 4px 18px}
+h1{font-size:1.35rem;line-height:1.4;margin:0 0 8px;font-weight:800;letter-spacing:-.2px}
+.lead{margin:0;color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(29,26,23,.04)}
+.card h2{font-size:1.05rem;margin:0 0 14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h2 .num{background:var(--accent);color:#fff;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;flex:0 0 auto}
+label{display:block;font-size:.9rem;font-weight:700;margin:0 0 6px}
+.hint{font-size:.8rem;color:var(--muted);font-weight:400;margin-top:4px}
+select,input[type=number],input[type=text]{
+  width:100%;padding:12px 12px;font-size:1rem;font-family:inherit;color:var(--ink);
+  background:#fff;border:1px solid #d8cfc2;border-radius:10px;appearance:none;
+}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%236b6259' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:left 12px center;padding-left:34px}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.field{margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.seg label{
+  margin:0;padding:11px 8px;text-align:center;border:1px solid #d8cfc2;border-radius:10px;
+  background:#fff;font-weight:600;font-size:.88rem;cursor:pointer;line-height:1.35
+}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg input:checked+span{color:#fff}
+.seg label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+.seg label:has(input:disabled){opacity:.4;cursor:not-allowed}
+.hidden{display:none!important}
+</style>
+<style>
+.big{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:14px}
+.big .box{background:var(--accent-soft);border-radius:12px;padding:12px 14px}
+.big .box .k{font-size:.8rem;color:#6a4a40;font-weight:700;margin-bottom:2px}
+.big .box .v{font-size:1.28rem;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.big .box .s{font-size:.82rem;color:#6a4a40;font-variant-numeric:tabular-nums}
+table.spec{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}
+table.spec th:first-child,table.spec td:first-child{width:46%}
+table.spec th,table.spec td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;overflow-wrap:anywhere}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+.dim{display:inline-flex;flex-direction:row;align-items:baseline;gap:.28em;direction:ltr;unicode-bidi:isolate;white-space:nowrap;vertical-align:baseline}
+.dim .x{opacity:.65}
+table.spec th{font-size:.78rem;color:var(--muted);font-weight:700;border-bottom:1px solid #d8cfc2}
+table.spec td.n{font-variant-numeric:tabular-nums;font-weight:600}
+table.spec tr:last-child td{border-bottom:none}
+table.spec td .u{color:var(--muted);font-weight:400;font-size:.82rem}
+.diagram{margin:4px 0 16px}
+.diagram .bar{display:flex;height:54px;border:1px solid #d8cfc2;border-radius:8px;overflow:hidden;font-size:.72rem;font-weight:700}
+.diagram .bar div{display:flex;align-items:center;justify-content:center;text-align:center;color:#5a4b3f;min-width:0;overflow:hidden}
+.diagram .b{background:#efe4d6}.diagram .f{background:#efe4d6}
+.diagram .sp{background:#d9c3b0;color:#3d2f26}
+.diagram .bl{background:repeating-linear-gradient(45deg,#f6efe4,#f6efe4 4px,#eadfce 4px,#eadfce 8px)}
+.diagram .cap{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:4px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  padding:14px 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);
+  color:#fff;font-family:inherit;font-size:1rem;font-weight:800;cursor:pointer;text-align:center
+}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.soft{background:#fff;color:var(--ink);border-color:#d8cfc2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn+.btn{margin-top:10px}
+.btn small{font-weight:500;font-size:.8rem;opacity:.9}
+.status{margin-top:10px;font-size:.85rem;color:var(--ok);min-height:1.2em}
+.status.err{color:#a02a2a}
+.note{background:#fbf6ee;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.85rem;color:#4a4038;margin-top:12px}
+.note b{color:var(--ink)}
+ul.rules{margin:0;padding-inline-start:18px;font-size:.88rem;color:#3c352f}
+ul.rules li{margin-bottom:7px}
+ul.rules b{font-variant-numeric:tabular-nums;unicode-bidi:isolate;color:#1d1a17}
+.src{font-size:.78rem;color:var(--muted);margin-top:10px;word-break:break-word}
+.src a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:8px 4px 0}
+.warnbox{background:#fdf3e3;border:1px solid #ecd9b8;color:#6b4a10;border-radius:10px;padding:10px 12px;font-size:.85rem;margin-top:12px}
+.errbox{background:#fdeeee;border:1px solid #f0c9c9;color:#8f2727;border-radius:10px;padding:10px 12px;font-size:.85rem;margin-top:12px}
+.preview{margin-top:12px;border:1px dashed #d8cfc2;border-radius:10px;padding:8px;background:#fff}
+.preview canvas{width:100%;height:auto;display:block;border-radius:6px;background:#fff}
+.preview .plabel{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.thumb{width:100%;max-height:190px;object-fit:contain;background:#f4efe7;border-radius:8px;display:block}
+@media(min-width:640px){ .big{grid-template-columns:1fr 1fr} h1{font-size:1.6rem} .wrap{padding:28px 20px 60px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>مقاسات الكتاب على أمازون&nbsp;KDP</h1>
+  <p class="lead">أدخلي بيانات كتابك، وخدي مقاس الغلاف والكعب والهوامش الداخلية جاهزة، ونزّلي قالبًا بمقاس الغلاف تحطينه خلفية في كانفا.</p>
+</header>
+
+<form class="card" id="form" autocomplete="off">
+  <h2><span class="num">١</span> بيانات الكتاب</h2>
+
+  <div class="field">
+    <label>نوع الكتاب</label>
+    <div class="seg" id="bindingSeg">
+      <label><input type="radio" name="binding" value="paperback" checked>غلاف ورقي</label>
+      <label><input type="radio" name="binding" value="hardcover">غلاف مقوى</label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="trim">مقاس القطع (الكتاب بعد القص)</label>
+    <select id="trim"></select>
+    <div class="hint">هي المقاسات القياسية اللي أمازون بيطبعها. لو احتجتِ مقاس تاني اختاري «مقاس مخصص».</div>
+  </div>
+
+  <div class="field hidden" id="customBox">
+    <label>المقاس المخصص (بالبوصة)</label>
+    <div class="row2">
+      <div>
+        <input type="number" id="customW" step="0.01" min="4" max="8.5" inputmode="decimal" placeholder="العرض 6">
+        <div class="hint">من 4 إلى 8.5</div>
+      </div>
+      <div>
+        <input type="number" id="customH" step="0.01" min="6" max="11.69" inputmode="decimal" placeholder="الطول 9">
+        <div class="hint">من 6 إلى 11.69</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="pages">عدد الصفحات</label>
+    <input type="number" id="pages" min="1" max="1000" step="1" inputmode="numeric" value="300">
+    <div class="hint" id="pageHint">عدد صفحات المتن النهائي. أمازون بيقرّبه لعدد زوجي.</div>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label for="ink">الحبر</label>
+      <select id="ink">
+        <option value="bw" selected>أبيض وأسود</option>
+        <option value="std">ألوان قياسية</option>
+        <option value="prem">ألوان بريميوم</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="paper">الورق</label>
+      <select id="paper"></select>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label for="bleed">صور المتن تلمس الحافة؟</label>
+      <select id="bleed">
+        <option value="no" selected>لا، بدون bleed</option>
+        <option value="yes">نعم، مع bleed</option>
+      </select>
+      <div class="hint">لو فيه صورة أو خلفية لازم توصل لحافة الورقة.</div>
+    </div>
+    <div class="field">
+      <label for="dir">اتجاه الكتاب</label>
+      <select id="dir">
+        <option value="ltr" selected>من اليسار لليمين</option>
+        <option value="rtl">من اليمين لليسار</option>
+      </select>
+      <div class="hint">أمازون بيطبع من اليمين لليسار للعبري والياباني فقط.</div>
+    </div>
+  </div>
+</form>
+
+<section class="card" id="resultCard">
+  <h2><span class="num">٢</span> المقاسات</h2>
+  <div id="out"></div>
+  <div id="warn"></div>
+</section>
+
+<section class="card">
+  <h2><span class="num">٣</span> القالب والغلاف</h2>
+  <p class="hint" style="margin-top:-6px">القالب صورة شفافة بمقاس الغلاف بالظبط، فيها خطوط الكعب والـbleed ومنطقة الأمان. نزّليها وارفعيها في كانفا كخلفية للصفحة.</p>
+  <p class="hint">في كانفا: إنشاء تصميم ← مقاس مخصص ← حطي نفس العرض والطول اللي فوق (بالبوصة أو بالبكسل). وبعد ما تخلّصي، نزّلي التصميم PDF (Print) لأن أمازون بتقبل الغلاف PDF بس.</p>
+  <button class="btn" type="button" id="btnTemplate">نزّلي قالب الغلاف PNG</button>
+  <div class="hint" id="tplSize" style="margin-top:6px"></div>
+  <div class="status" id="status"></div>
+
+  <div class="note">
+    <b>عندك صورة غلاف جاهزة؟</b> ارفعيها هنا، والأداة تقصّها وتمدّها على مقاس الغلاف بالظبط وتنزّلها جاهزة.
+    <input type="file" id="coverFile" accept="image/*" style="margin-top:10px;font-size:.9rem">
+    <img id="thumb" class="thumb hidden" alt="">
+    <div class="row2" style="margin-top:10px">
+      <div>
+        <label for="coverFmt" style="font-size:.85rem">صيغة الملف</label>
+        <select id="coverFmt">
+          <option value="jpg" selected>JPG (أصغر حجمًا)</option>
+          <option value="png">PNG (أدق)</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end">
+        <button class="btn ghost" type="button" id="btnExport" disabled>نزّلي الغلاف بمقاسه</button>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:600;margin-top:10px">
+      <input type="checkbox" id="withGuides" style="width:18px;height:18px">
+      أضيفي خطوط الدليل على الصورة المصدّرة
+    </label>
+    <div class="status" id="status2"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="num">٤</span> قواعد أمازون اللي بنيت عليها الأرقام</h2>
+  <ul class="rules">
+    <li>الـbleed في الغلاف <b>0.125 بوصة</b> (3.2 مم) من كل جهة، والغلاف الكامل = عرض القطع × 2 + الكعب + 0.25 بوصة.</li>
+    <li>سُمك الورق لكل صفحة: أبيض <b>0.002252 بوصة</b>، كريمي <b>0.0025</b>، رمادي groundwood <b>0.00235</b>، ألوان قياسية <b>0.002252</b>، ألوان بريميوم <b>0.002347</b>.</li>
+    <li>نص على الكعب مسموح بعد <b>79 صفحة</b>، وبمسافة 0.0625 بوصة من حافتي الكعب.</li>
+    <li>الهامش الداخلي (الكعب) بيتدرّج مع عدد الصفحات من <b>0.375</b> إلى <b>0.875 بوصة</b>، والخارجي 0.25 بوصة بدون bleed و0.375 معه.</li>
+    <li>الغلاف المقوى (case laminate): الـwrap <b>0.51 بوصة</b>، ومسافة الـhinge <b>0.4 بوصة</b> من الكعب، وكل النص <b>0.635 بوصة</b> من حافة الكتاب.</li>
+  </ul>
+  <div class="src" id="sources"></div>
+</section>
+
+<footer>الأداة دي بتشتغل على جهازك بدون إنترنت، وبدون تسجيل دخول.</footer>
+</div>
+<script>
+"use strict";
+var BLEED = 3.175;               // 0.125"
+var DPI = 300;
+var T = {white:0.0572, cream:0.0635, ground:0.0596, std:0.0572, prem:0.0596};
+var HC = {wrap:15, extraW:5, extraH:6, hinge:10, board:4.8, safe:16};
+
+var PB = [
+  {w:5,h:8,r:[828,776,812,600,828]},
+  {w:5.06,h:7.81,r:[828,776,812,600,828]},
+  {w:5.25,h:8,r:[828,776,812,600,828]},
+  {w:5.5,h:8.5,r:[828,776,812,600,828]},
+  {w:6,h:9,r:[828,776,812,600,828]},
+  {w:6.14,h:9.21,r:[828,776,812,600,828]},
+  {w:6.69,h:9.61,r:[828,776,812,600,828]},
+  {w:7,h:10,r:[828,776,812,600,828]},
+  {w:7.44,h:9.69,r:[828,776,812,600,828]},
+  {w:7.5,h:9.25,r:[828,776,812,600,828]},
+  {w:8,h:10,r:[828,776,812,600,828]},
+  {w:8.25,h:6,r:[800,750,784,600,800]},
+  {w:8.25,h:8.25,r:[800,750,784,600,800]},
+  {w:8.27,h:11.69,r:[780,730,764,null,590]},
+  {w:8.5,h:8.5,r:[590,550,578,600,590]},
+  {w:8.5,h:11,r:[590,550,578,600,590]}
+];
+var HC_T = [
+  {w:5.5,h:8.5},{w:6,h:9},{w:6.14,h:9.21},{w:7,h:10},{w:8.25,h:11}
+];
+
+function in2mm(v){ return v*25.4; }
+function mm2in(v){ return v/25.4; }
+function fmtIn(mm){ var v=mm2in(mm); return (Math.round(v*1000)/1000).toFixed(3).replace(/0+$/,'').replace(/\.$/,''); }
+function fmtMm(mm){ return (Math.round(mm*100)/100).toFixed(2).replace(/0+$/,'').replace(/\.$/,''); }
+function px(mm){ return Math.round(mm/25.4*DPI); }
+function fmtInt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+
+function paperKey(binding, ink, paper){
+  if (ink==='std') return 'std';
+  if (ink==='prem') return 'prem';
+  return paper; // white | cream | ground
+}
+function spineMm(binding, pages, key){
+  var t = T[key] || T.white;
+  return pages*t + (binding==='hardcover' ? HC.board : 0);
+}
+function gutterPair(pages){
+  if (pages<=150) return {inch:0.375, mm:9.6};
+  if (pages<=300) return {inch:0.5, mm:12.7};
+  if (pages<=500) return {inch:0.625, mm:15.9};
+  if (pages<=700) return {inch:0.75, mm:19.1};
+  return {inch:0.875, mm:22.3};
+}
+function gutterMm(pages){
+  return gutterPair(pages).mm;
+}
+function compute(s){
+  var tw = in2mm(s.trimW), th = in2mm(s.trimH);
+  var key = paperKey(s.binding, s.ink, s.paper);
+  var spine = spineMm(s.binding, s.pages, key);
+  var o = {tw:tw, th:th, spine:spine, key:key, binding:s.binding, dir:s.dir, bleed:s.bleed};
+  if (s.binding==='hardcover'){
+    o.panelW = tw + HC.extraW; o.panelH = th + HC.extraH;
+    o.fullW = 2*o.panelW + spine + 2*HC.wrap;
+    o.fullH = o.panelH + 2*HC.wrap;
+    o.wrap = HC.wrap; o.hinge = HC.hinge;
+    o.safeW = o.panelW - 2*HC.safe; o.safeH = o.panelH - 2*HC.safe;
+    o.spineSafe = spine - BLEED; o.spineSafeH = o.panelH - 2*BLEED;
+    o.barcodeW = 50.8; o.barcodeH = 30.5; o.barcodeM = 6.35;
+  } else {
+    o.panelW = tw; o.panelH = th;
+    o.fullW = 2*tw + spine + 2*BLEED;
+    o.fullH = th + 2*BLEED;
+    o.safeW = tw - BLEED; o.safeH = th - 2*BLEED;
+    o.spineSafe = spine - BLEED; o.spineSafeH = th - 2*BLEED;
+    o.barcodeW = 50.8; o.barcodeH = 30.5; o.barcodeM = 6.35;
+  }
+  o.gutter = gutterPair(s.pages);
+  o.outer = s.bleed==='yes' ? {inch:0.375, mm:9.6} : {inch:0.25, mm:6.4};
+  o.pageW = s.bleed==='yes' ? tw + BLEED : tw;
+  o.pageH = s.bleed==='yes' ? th + 2*BLEED : th;
+  return o;
+}
+</script>
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var elTrim=$('trim'), elCustomBox=$('customBox'), elCW=$('customW'), elCH=$('customH'),
+    elPages=$('pages'), elInk=$('ink'), elPaper=$('paper'), elBleed=$('bleed'), elDir=$('dir');
+
+function binding(){ var r=document.querySelector('input[name=binding]:checked'); return r?r.value:'paperback'; }
+function trimList(){ return binding()==='hardcover' ? HC_T : PB; }
+
+function findRange(w,h){
+  for (var i=0;i<PB.length;i++){ if (Math.abs(PB[i].w-w)<0.001 && Math.abs(PB[i].h-h)<0.001) return PB[i].r; }
+  return null;
+}
+function rangeInfo(b,ink,paper,w,h){
+  if (b==='hardcover'){ return ink==='std' ? null : {min:75,max:550}; }
+  var r=findRange(w,h);
+  if (!r) return {min:24,max:828,generic:true};
+  var idx = ink==='bw' ? (paper==='cream'?1:paper==='ground'?2:0) : (ink==='std'?3:4);
+  var v=r[idx];
+  if (!v) return null;
+  return {min:24,max:v};
+}
+
+function fillTrims(){
+  var list=trimList(), cur=elTrim.value, html='';
+  for (var i=0;i<list.length;i++){
+    var t=list[i], key=t.w+'x'+t.h;
+    html += '<option value="'+key+'">'+t.w+' × '+t.h+' بوصة</option>';
+  }
+  html += '<option value="custom">مقاس مخصص</option>';
+  elTrim.innerHTML = html;
+  var found=false;
+  for (var j=0;j<list.length;j++){ if (list[j].w+'x'+list[j].h===cur){ found=true; break; } }
+  if (found) elTrim.value = cur;
+  else if (cur==='custom') elTrim.value='custom';
+  else elTrim.value = (binding()==='hardcover' ? '6x9' : '6x9');
+}
+function fillPaper(){
+  var b=binding(), ink=elInk.value, cur=elPaper.value, list=[];
+  if (ink==='bw'){
+    list = b==='hardcover' ? [['white','أبيض'],['cream','كريمي']] : [['white','أبيض'],['cream','كريمي'],['ground','رمادي (groundwood)']];
+  } else {
+    list = [['white','أبيض']];
+  }
+  var html='';
+  for (var i=0;i<list.length;i++){ html += '<option value="'+list[i][0]+'">'+list[i][1]+'</option>'; }
+  elPaper.innerHTML = html;
+  var ok=false;
+  for (var j=0;j<list.length;j++){ if (list[j][0]===cur) ok=true; }
+  elPaper.value = ok ? cur : 'white';
+}
+function syncInk(){
+  var std=elInk.querySelector('option[value=std]');
+  if (binding()==='hardcover'){ std.disabled=true; if (elInk.value==='std') elInk.value='bw'; }
+  else { std.disabled=false; }
+}
+function readState(){
+  var b=binding(), tw, th;
+  if (elTrim.value==='custom'){
+    tw = parseFloat(elCW.value), th = parseFloat(elCH.value);
+  } else {
+    var parts = elTrim.value.split('x');
+    tw = parseFloat(parts[0]); th = parseFloat(parts[1]);
+  }
+  return {
+    binding:b, trimW:tw, trimH:th, pages:parseInt(elPages.value,10),
+    ink:elInk.value, paper:elPaper.value, bleed:elBleed.value, dir:elDir.value,
+    custom: elTrim.value==='custom'
+  };
+}
+</script>
+<script>
+"use strict";
+var lastSpec = null, lastState = null;
+
+function row(label, val, sub){
+  return '<tr><td>'+label+(sub?'<div class="hint">'+sub+'</div>':'')+'</td><td class="n">'+val+'</td></tr>';
+}
+function L(s){ return '<span class="num">'+s+'</span>'; }
+function D(a,b){ return '<span class="dim"><span>'+a+'</span><span class="x">×</span><span>'+b+'</span></span>'; }
+function pair(mm){ return L(fmtIn(mm))+' بوصة <span class="u">/ '+L(fmtMm(mm))+' مم</span>'; }
+function pair2(w,h){ return D(fmtIn(w),fmtIn(h))+' بوصة <span class="u">/ '+D(fmtMm(w),fmtMm(h))+' مم</span>'; }
+function pairEx(inch,mm){ return L(fmtIn(inch*25.4))+' بوصة <span class="u">/ '+L(fmtMm(mm))+' مم</span>'; }
+
+function diagram(o){
+  var segs=[], total=o.fullW;
+  var leftName = (o.dir==='rtl') ? 'الغلاف الأمامي' : 'الغلاف الخلفي';
+  var rightName = (o.dir==='rtl') ? 'الغلاف الخلفي' : 'الغلاف الأمامي';
+  if (o.binding==='hardcover'){
+    segs.push(['bl','wrap',o.wrap]);
+    segs.push(['b', leftName, o.panelW]);
+    segs.push(['sp','الكعب',o.spine]);
+    segs.push(['f', rightName, o.panelW]);
+    segs.push(['bl','wrap',o.wrap]);
+  } else {
+    segs.push(['bl','bleed',BLEED]);
+    segs.push(['b', leftName, o.panelW]);
+    segs.push(['sp','الكعب',o.spine]);
+    segs.push(['f', rightName, o.panelW]);
+    segs.push(['bl','bleed',BLEED]);
+  }
+  var h='<div class="diagram"><div class="bar">';
+  for (var i=0;i<segs.length;i++){
+    var p=segs[i][2]/total*100;
+    h += '<div class="'+segs[i][0]+'" style="flex:0 0 '+p.toFixed(3)+'%;font-size:.62rem">'+(p>4?segs[i][1]:'')+'</div>';
+  }
+  h += '</div><div class="cap"><span>العرض الكامل '+L(fmtIn(o.fullW))+' بوصة</span><span>'+(o.binding==='hardcover'?'wrap + ألواح + كعب':'bleed + لوحان + كعب')+'</span></div></div>';
+  return h;
+}
+
+function render(){
+  var s=readState(), out=$('out'), warn=$('warn');
+  var errs=[], warns=[];
+  if (!s.trimW || !s.trimH) errs.push('اختاري مقاس القطع، أو اكتبي العرض والطول للمقاس المخصص.');
+  else if (s.trimW<4 || s.trimW>8.5 || s.trimH<6 || s.trimH>11.69) errs.push('مقاس القطع لازم يكون العرض بين 4 و8.5 بوصة، والطول بين 6 و11.69 بوصة.');
+  if (!s.pages || s.pages<1) errs.push('اكتبي عدد الصفحات.');
+
+  var ri = (s.trimW && s.trimH) ? rangeInfo(s.binding, s.ink, s.paper, s.trimW, s.trimH) : null;
+  if (ri === null) errs.push('المقاس ده مش متاح بالحبر والورق المختارين. غيّري الحبر أو الورق، أو اختاري مقاسًا تاني.');
+  else if (s.pages && (s.pages < ri.min || s.pages > ri.max)){
+    errs.push('عدد الصفحات المسموح للمقاس ده من '+ri.min+' إلى '+ri.max+' صفحة.');
+  }
+
+  if (errs.length){
+    out.innerHTML = '<div class="errbox">'+errs.map(function(e){return '• '+e;}).join('<br>')+'</div>';
+    warn.innerHTML=''; lastSpec=null; lastState=s;
+    $('btnTemplate').disabled = true; $('btnExport').disabled = true; $('tplSize').textContent='';
+    return;
+  }
+
+  var eff = s.pages + (s.pages % 2);
+  var s2 = {binding:s.binding, trimW:s.trimW, trimH:s.trimH, pages:eff, ink:s.ink, paper:s.paper, bleed:s.bleed, dir:s.dir};
+  var o = compute(s2);
+  lastSpec = o; lastState = s2;
+
+  if (s.pages % 2) warns.push('أمازون بيقرّب عدد الصفحات لعدد زوجي، فحسبنا الكعب على '+eff+' صفحة.');
+  if (s.binding==='paperback' && eff < 79) warns.push('نص على الكعب مسموح من 79 صفحة وطالع. عندك '+eff+' صفحة، فالأفضل تسيبيه فاضي.');
+  if (s.binding==='hardcover' && eff < 120) warns.push('الغلاف المقوى بياخد شريط رأس (headband) من 120 صفحة. مش مشكلة، بس تعرفي.');
+  if (ri && ri.generic) warns.push('المقاس المخصص مالوش جدول صفحات رسمي، فالتأكدي من حد الصفحات في أمازون قبل الرفع.');
+
+  var html = '<div class="big">';
+  html += '<div class="box"><div class="k">الغلاف الكامل (مع الـbleed)</div><div class="v">'+D(fmtIn(o.fullW),fmtIn(o.fullH))+' بوصة</div><div class="s">'+D(fmtMm(o.fullW),fmtMm(o.fullH))+' مم · '+D(fmtInt(px(o.fullW)),fmtInt(px(o.fullH)))+' بكسل عند 300</div></div>';
+  html += '<div class="box"><div class="k">عرض الكعب (spine)</div><div class="v">'+L(fmtIn(o.spine))+' بوصة</div><div class="s">'+L(fmtMm(o.spine))+' مم · '+L(px(o.spine))+' بكسل</div></div>';
+  html += '</div>';
+  html += diagram(o);
+
+  html += '<table class="spec"><tr><th>العنصر</th><th>المقاس</th></tr>';
+  html += row('الغلاف الأمامي (بعد القص)', pair2(o.panelW, o.panelH));
+  html += row('الغلاف الخلفي', pair2(o.panelW, o.panelH), 'نفس مقاس الأمامي');
+  html += row('الكعب', pair(o.spine));
+  html += row('منطقة الأمان (النص جوّاها)', pair2(o.safeW, o.safeH), 'ابعدي النص عن حافة الغلاف 0.25 بوصة على الأقل');
+  html += row('هامش الكعب', L(fmtMm(o.spineSafe))+' مم عرض', '1.6 مم على الأقل من كل حافة');
+  html += row('مربع الباركود', L('2 × 1.2')+' بوصة', 'على الغلاف الخلفي، 0.25 بوصة من الحافة');
+  if (o.binding==='hardcover'){
+    html += row('الـwrap', L(fmtMm(o.wrap))+' مم', 'من كل جهة، بيتلزق على الكارتون');
+    html += row('الـhinge', L(fmtMm(o.hinge))+' مم', 'مسافة من الكعب بدون نص على كل لوح');
+  }
+  html += row('مقاس صفحة المتن', pair2(o.pageW, o.pageH), o.bleed==='yes' ? 'مع bleed' : 'بدون bleed');
+  html += '</table>';
+
+  html += '<table class="spec" style="margin-top:18px"><tr><th>هوامش الصفحات الداخلية</th><th>الحد الأدنى</th></tr>';
+  html += row('الهامش الداخلي (الكعب)', pairEx(o.gutter.inch, o.gutter.mm), 'لأن عدد الصفحات '+eff);
+  html += row('الهامش الخارجي', pairEx(o.outer.inch, o.outer.mm), o.bleed==='yes' ? 'مع bleed' : 'بدون bleed');
+  html += row('أعلى وأسفل', pairEx(o.outer.inch, o.outer.mm), 'ينفع تزوّديها زي ما تحبي');
+  html += '</table>';
+  html += '<div class="note">في برامج الكتابة زي وورد، حطي نفس الرقم في خانة «inside margin» وخانة «gutter». الهوامش العلوية والسفلية والخارجية ينفع تكون أكبر من الحد الأدنى.</div>';
+
+  out.innerHTML = html;
+  warn.innerHTML = warns.length ? '<div class="warnbox">'+warns.map(function(w){return '• '+w;}).join('<br>')+'</div>' : '';
+
+  $('btnTemplate').disabled = false;
+  $('btnExport').disabled = !($('coverFile').files && $('coverFile').files.length);
+  $('tplSize').textContent = 'مقاس الملف: '+fmtInt(px(o.fullW))+' × '+fmtInt(px(o.fullH))+' بكسل (300 DPI)';
+}
+</script>
+<script>
+"use strict";
+function layout(o){
+  var r={}, x=0, y, top, ph;
+  if (o.binding==='hardcover'){ y=o.wrap; top=o.wrap; ph=o.panelH;
+    r.w1={x:0,w:o.wrap}; x=o.wrap;
+    r.pA={x:x,w:o.panelW}; x+=o.panelW;
+    r.sp={x:x,w:o.spine}; x+=o.spine;
+    r.pB={x:x,w:o.panelW}; x+=o.panelW;
+    r.w2={x:x,w:o.wrap};
+  } else { y=BLEED; top=BLEED; ph=o.th;
+    r.b1={x:0,w:BLEED}; x=BLEED;
+    r.pA={x:x,w:o.panelW}; x+=o.panelW;
+    r.sp={x:x,w:o.spine}; x+=o.spine;
+    r.pB={x:x,w:o.panelW}; x+=o.panelW;
+    r.b2={x:x,w:BLEED};
+  }
+  r.top=top; r.h=ph;
+  return r;
+}
+function panelNames(o){
+  var leftIsFront = (o.dir==='rtl');
+  return {left: leftIsFront?'أمامي':'خلفي', right: leftIsFront?'خلفي':'أمامي'};
+}
+function drawTemplate(ctx,o,s){
+  var L=layout(o), W=o.fullW*s, H=o.fullH*s;
+  ctx.clearRect(0,0,W,H);
+  var lw = Math.max(1, s*0.22);
+  var red='#e11d48', blue='#2563eb', violet='#7c3aed', gray='#64748b', green='#0f766e';
+
+  function tint(rect,color){ ctx.fillStyle=color; ctx.fillRect(rect.x*s, 0, rect.w*s, H); }
+  if (o.binding==='hardcover'){ tint(L.w1,'rgba(225,29,72,0.05)'); tint(L.w2,'rgba(225,29,72,0.05)'); }
+  else { tint(L.b1,'rgba(225,29,72,0.05)'); tint(L.b2,'rgba(225,29,72,0.05)'); }
+
+  function rect(x,y,w,h,color,dash,width){
+    ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||lw;
+    ctx.setLineDash(dash||[]); ctx.strokeRect(x*s, y*s, w*s, h*s); ctx.restore();
+  }
+  function label(text,x,y,color,size,rot){
+    ctx.save(); ctx.fillStyle=color; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font='700 '+(size||s*3)+'px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif';
+    ctx.translate(x*s,y*s); if(rot) ctx.rotate(rot); ctx.fillText(text,0,0); ctx.restore();
+  }
+
+  // trim outline (whole book area)
+  rect(0,0,o.fullW,o.fullH,red,[s*2,s*1.4],lw);
+  // trim line = inner edge of bleed/wrap
+  if (o.binding==='hardcover'){
+    rect(o.wrap,o.wrap,o.fullW-2*o.wrap,o.panelH,red,[s*2,s*1.4],lw*1.4);
+    rect(o.wrap+o.panelW-o.hinge,o.wrap,o.hinge,o.panelH,gray,[s*1,s*1],lw);
+    rect(o.wrap+o.panelW+o.spine,o.wrap,o.hinge,o.panelH,gray,[s*1,s*1],lw);
+    label('wrap',L.w1.x+o.wrap/2,o.fullH/2,red,s*2.6,-Math.PI/2);
+    label('wrap',L.w2.x+o.wrap/2,o.fullH/2,red,s*2.6,-Math.PI/2);
+    label('hinge',o.wrap+o.panelW-o.hinge/2,o.wrap+o.panelH/2,gray,s*2.4,-Math.PI/2);
+    label('hinge',o.wrap+o.panelW+o.spine+o.hinge/2,o.wrap+o.panelH/2,gray,s*2.4,-Math.PI/2);
+  } else {
+    rect(BLEED,BLEED,o.fullW-2*BLEED,o.th,red,[s*2,s*1.4],lw*1.4);
+    label('bleed', BLEED + s*7, BLEED + s*4.5, red, s*2.2);
+    label('bleed', o.fullW - BLEED - s*7, BLEED + s*4.5, red, s*2.2);
+  }
+
+  // spine
+  rect(L.sp.x,L.top,L.sp.w,o.panelH,violet,[s*1.6,s*1.2],lw*1.2);
+  rect(L.sp.x+1.59,L.top+BLEED,o.spineSafe,o.spineSafeH,violet,[s*0.8,s*0.8],lw*0.8);
+  label('الكعب',L.sp.x+L.sp.w/2,L.top+o.panelH/2,violet,s*2.8,-Math.PI/2);
+
+  // safe areas
+  var sy, sh, ax, aw, bx2, bw2;
+  if (o.binding==='hardcover'){
+    sy = L.top + HC.safe; sh = o.panelH - 2*HC.safe;
+    ax = L.pA.x + HC.safe; aw = o.panelW - HC.safe - HC.hinge;
+    bx2 = L.pB.x + HC.hinge; bw2 = o.panelW - HC.safe - HC.hinge;
+  } else {
+    sy = L.top + BLEED; sh = o.panelH - 2*BLEED;
+    ax = L.pA.x + BLEED; aw = o.panelW - BLEED;
+    bx2 = L.pB.x; bw2 = o.panelW - BLEED;
+  }
+  rect(ax, sy, aw, sh, blue, [s*1.4,s*1.1], lw);
+  rect(bx2, sy, bw2, sh, blue, [s*1.4,s*1.1], lw);
+  label('أمان', ax + aw/2, sy + s*5, blue, s*2.6);
+  label('أمان', bx2 + bw2/2, sy + s*5, blue, s*2.6);
+
+  // panel labels
+  var n=panelNames(o);
+  label(n.left, L.pA.x+L.pA.w/2, L.top + o.panelH*0.42, '#9a3412', s*4);
+  label(n.right, L.pB.x+L.pB.w/2, L.top + o.panelH*0.42, '#9a3412', s*4);
+
+  // barcode on back panel, bottom outer corner
+  var backRect = (o.dir==='rtl') ? L.pB : L.pA;
+  var bx = (o.dir==='rtl') ? backRect.x + 6.35 : backRect.x + backRect.w - 6.35 - o.barcodeW;
+  var by = L.top + o.panelH - 6.35 - o.barcodeH;
+  ctx.save(); ctx.fillStyle='rgba(255,255,255,0.75)'; ctx.fillRect(bx*s,by*s,o.barcodeW*s,o.barcodeH*s); ctx.restore();
+  rect(bx,by,o.barcodeW,o.barcodeH,gray,[s*0.8,s*0.8],lw*0.8);
+  label('باركود', bx+o.barcodeW/2, by+o.barcodeH/2, gray, s*2.6);
+}
+</script>
+<script>
+"use strict";
+function makeCanvas(o, dpi){
+  var w=Math.round(o.fullW/25.4*dpi), h=Math.round(o.fullH/25.4*dpi);
+  var c=document.createElement('canvas'); c.width=w; c.height=h;
+  var ctx=c.getContext('2d');
+  if(!ctx) throw new Error('no 2d context');
+  drawTemplate(ctx,o,w/o.fullW);
+  ctx.getImageData(0,0,1,1);
+  return {canvas:c, dpi:dpi};
+}
+function buildAtBestDpi(o){
+  var tries=[300,200,150,120], err=null;
+  for (var i=0;i<tries.length;i++){
+    try { return makeCanvas(o,tries[i]); } catch(e){ err=e; }
+  }
+  throw err||new Error('canvas failed');
+}
+function saveBlob(blob, name){
+  var url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+function fileBase(o){
+  var s=lastState;
+  return 'kdp-'+s.trimW+'x'+s.trimH+'-'+s.pages+'p-'+(o.binding==='hardcover'?'hardcover':'paperback');
+}
+function showPreview(c){
+  var host=$('preview');
+  if(!host){
+    host=document.createElement('div'); host.id='preview'; host.className='preview hidden';
+    host.innerHTML='<div class="plabel">شكل القالب (معاينة مصغّرة):</div>';
+    var cv=document.createElement('canvas'); cv.id='previewCanvas'; host.appendChild(cv);
+    $('status').parentNode.insertBefore(host, $('status').nextSibling);
+  }
+  var pc=$('previewCanvas'), maxW=640, k=Math.min(1, maxW/c.width);
+  pc.width=Math.round(c.width*k); pc.height=Math.round(c.height*k);
+  var x=pc.getContext('2d');
+  x.fillStyle='#fff'; x.fillRect(0,0,pc.width,pc.height);
+  x.drawImage(c,0,0,pc.width,pc.height);
+  host.classList.remove('hidden');
+}
+$('btnTemplate').addEventListener('click', function(){
+  var st=$('status'); st.className='status'; st.textContent='بنجهّز القالب…';
+  setTimeout(function(){
+    try{
+      var r=buildAtBestDpi(lastSpec);
+      showPreview(r.canvas);
+      r.canvas.toBlob(function(b){
+        if(!b){ st.className='status err'; st.textContent='مقدرناش نجهّز الملف على الموبايل. جرّبي من الكمبيوتر.'; return; }
+        saveBlob(b, fileBase(lastSpec)+'-template-'+r.dpi+'dpi.png');
+        st.innerHTML = r.dpi===300
+          ? 'اتنزّل القالب بدقة 300 '+L('('+fmtInt(r.canvas.width)+' × '+fmtInt(r.canvas.height)+' بكسل)')+'.'
+          : 'اتنزّل القالب بدقة '+r.dpi+' لأن المقاس كبير على المتصفح. لو محتاجة 300 بالظبط، نزّليه من الكمبيوتر.';
+      }, 'image/png');
+    }catch(e){ st.className='status err'; st.textContent='حصلت مشكلة في تجهيز القالب: '+e.message; }
+  }, 40);
+});
+
+var coverImg=null;
+$('coverFile').addEventListener('change', function(){
+  var f=this.files && this.files[0]; var st=$('status2'); st.textContent='';
+  if(!f){ coverImg=null; $('thumb').classList.add('hidden'); $('btnExport').disabled=true; return; }
+  var img=new Image();
+  img.onload=function(){
+    coverImg=img;
+    var t=$('thumb'); t.src=img.src; t.classList.remove('hidden');
+    $('btnExport').disabled=false;
+  };
+  img.onerror=function(){ st.className='status err'; st.textContent='الصورة مش مقروءة. جرّبي صورة تانية.'; };
+  img.src=URL.createObjectURL(f);
+});
+$('btnExport').addEventListener('click', function(){
+  var st=$('status2'); st.className='status'; st.textContent='بنقص الصورة على مقاس الغلاف…';
+  setTimeout(function(){
+    try{
+      var o=lastSpec, r=buildAtBestDpi(o), c=r.canvas, x=c.getContext('2d');
+      x.clearRect(0,0,c.width,c.height);
+      var iw=coverImg.naturalWidth, ih=coverImg.naturalHeight;
+      var k=Math.max(c.width/iw, c.height/ih);
+      var dw=iw*k, dh=ih*k, dx=(c.width-dw)/2, dy=(c.height-dh)/2;
+      x.drawImage(coverImg, dx, dy, dw, dh);
+      if($('withGuides') && $('withGuides').checked){ drawTemplate(x,o,c.width/o.fullW); }
+      var fmt=$('coverFmt').value;
+      c.toBlob(function(b){
+        if(!b){ st.className='status err'; st.textContent='مقدرناش نصدّر الصورة. جرّبي من الكمبيوتر.'; return; }
+        saveBlob(b, fileBase(o)+'-cover-'+r.dpi+'dpi.'+(fmt==='png'?'png':'jpg'));
+        st.innerHTML='اتنزّل الغلاف '+D(fmtIn(o.fullW),fmtIn(o.fullH))+' بوصة '+L('('+fmtInt(c.width)+' × '+fmtInt(c.height)+' بكسل)')+'.';
+      }, fmt==='png'?'image/png':'image/jpeg', 0.94);
+    }catch(e){ st.className='status err'; st.textContent='حصلت مشكلة: '+e.message; }
+  }, 40);
+});
+
+document.querySelectorAll('input[name=binding]').forEach(function(r){ r.addEventListener('change', function(){ syncInk(); fillTrims(); fillPaper(); render(); }); });
+elTrim.addEventListener('change', function(){
+  elCustomBox.classList.toggle('hidden', elTrim.value!=='custom');
+  render();
+});
+[elCW,elCH].forEach(function(i){ i.addEventListener('input', render); });
+[elPages,elBleed,elDir].forEach(function(i){ i.addEventListener('input', render); i.addEventListener('change', render); });
+elInk.addEventListener('change', function(){ fillPaper(); render(); });
+elPaper.addEventListener('change', render);
+
+$('sources').innerHTML = 'المصادر (اتقرأت يوم ١٢ ديسمبر ٢٠٢٦): ' +
+  '<a href="https://kdp.amazon.com/en_US/help/topic/G201857950" target="_blank" rel="noopener">Paperback Submission Guidelines</a> · ' +
+  '<a href="https://kdp.amazon.com/en_US/help/topic/G201953020" target="_blank" rel="noopener">Create a Paperback Cover</a> · ' +
+  '<a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6" target="_blank" rel="noopener">Set Trim Size, Bleed, and Margins</a> · ' +
+  '<a href="https://kdp.amazon.com/en_US/help/topic/GDTKFJPNQCBTMRV6" target="_blank" rel="noopener">Create a Hardcover Cover</a> · ' +
+  '<a href="https://kdp.amazon.com/cover-calculator" target="_blank" rel="noopener">KDP Cover Calculator</a>';
+
+fillTrims(); syncInk(); fillPaper(); render();
+window.__app = {compute:compute, render:render, makeCanvas:makeCanvas, get spec(){return lastSpec;}};
+</script>
+</body>
+</html>
