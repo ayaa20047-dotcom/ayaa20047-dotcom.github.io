@@ -120,7 +120,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:8px 4px 0}
   <div class="field">
     <label for="trim">مقاس القطع (الكتاب بعد القص)</label>
     <select id="trim"></select>
-    <div class="hint">هي المقاسات القياسية اللي أمازون بيطبعها. لو احتجتِ مقاس تاني اختاري «مقاس مخصص».</div>
+    <div class="hint" id="trimHint">هي المقاسات القياسية اللي أمازون بيطبعها. لو احتجتِ مقاس تاني اختاري «مقاس مخصص».</div>
   </div>
 
   <div class="field hidden" id="customBox">
@@ -326,14 +326,23 @@ function findRange(w,h){
   for (var i=0;i<PB.length;i++){ if (Math.abs(PB[i].w-w)<0.001 && Math.abs(PB[i].h-h)<0.001) return PB[i].r; }
   return null;
 }
+function findHC(w,h){
+  for (var i=0;i<HC_T.length;i++){ if (Math.abs(HC_T[i].w-w)<0.001 && Math.abs(HC_T[i].h-h)<0.001) return HC_T[i]; }
+  return null;
+}
 function rangeInfo(b,ink,paper,w,h){
-  if (b==='hardcover'){ return ink==='std' ? null : {min:75,max:550}; }
+  if (b==='hardcover'){
+    if (ink==='std') return null;
+    if (!findHC(w,h)) return {unavailable:true};
+    return {min:75,max:550};
+  }
+  var min = (ink==='std') ? 72 : 24;
   var r=findRange(w,h);
-  if (!r) return {min:24,max:828,generic:true};
+  if (!r) return {min:min,max:null,generic:true};
   var idx = ink==='bw' ? (paper==='cream'?1:paper==='ground'?2:0) : (ink==='std'?3:4);
   var v=r[idx];
   if (!v) return null;
-  return {min:24,max:v};
+  return {min:min,max:v};
 }
 
 function fillTrims(){
@@ -342,13 +351,18 @@ function fillTrims(){
     var t=list[i], key=t.w+'x'+t.h;
     html += '<option value="'+key+'">'+t.w+' × '+t.h+' بوصة</option>';
   }
-  html += '<option value="custom">مقاس مخصص</option>';
+  if (binding()!=='hardcover'){ html += '<option value="custom">مقاس مخصص</option>'; }
   elTrim.innerHTML = html;
   var found=false;
   for (var j=0;j<list.length;j++){ if (list[j].w+'x'+list[j].h===cur){ found=true; break; } }
   if (found) elTrim.value = cur;
-  else if (cur==='custom') elTrim.value='custom';
-  else elTrim.value = (binding()==='hardcover' ? '6x9' : '6x9');
+  else if (cur==='custom' && binding()!=='hardcover') elTrim.value='custom';
+  else elTrim.value = '6x9';
+  elCustomBox.classList.toggle('hidden', elTrim.value!=='custom');
+  var th=$('trimHint');
+  if (th) th.textContent = (binding()==='hardcover')
+    ? 'الغلاف المقوى بيتطبع في ٥ مقاسات بس، ومفيش مقاس مخصص.'
+    : 'المقاسات القياسية اللي أمازون بيطبعها. لو احتجتِ مقاس تاني اختاري «مقاس مخصص».';
 }
 function fillPaper(){
   var b=binding(), ink=elInk.value, cur=elPaper.value, list=[];
@@ -432,9 +446,9 @@ function render(){
 
   var ri = (s.trimW && s.trimH) ? rangeInfo(s.binding, s.ink, s.paper, s.trimW, s.trimH) : null;
   if (ri === null) errs.push('المقاس ده مش متاح بالحبر والورق المختارين. غيّري الحبر أو الورق، أو اختاري مقاسًا تاني.');
-  else if (s.pages && (s.pages < ri.min || s.pages > ri.max)){
-    errs.push('عدد الصفحات المسموح للمقاس ده من '+ri.min+' إلى '+ri.max+' صفحة.');
-  }
+  else if (ri.unavailable) errs.push('الغلاف المقوى بيتطبع في ٥ مقاسات بس: 5.5×8.5 و6×9 و6.14×9.21 و7×10 و8.25×11 بوصة.');
+  else if (s.pages && s.pages < ri.min) errs.push('أقل عدد صفحات للمقاس والحبر دول '+ri.min+' صفحة (عندك '+s.pages+').');
+  else if (s.pages && ri.max && s.pages > ri.max) errs.push('أكبر عدد صفحات للمقاس والحبر دول '+ri.max+' صفحة (عندك '+s.pages+').');
 
   if (errs.length){
     out.innerHTML = '<div class="errbox">'+errs.map(function(e){return '• '+e;}).join('<br>')+'</div>';
@@ -451,7 +465,7 @@ function render(){
   if (s.pages % 2) warns.push('أمازون بيقرّب عدد الصفحات لعدد زوجي، فحسبنا الكعب على '+eff+' صفحة.');
   if (s.binding==='paperback' && eff < 79) warns.push('نص على الكعب مسموح من 79 صفحة وطالع. عندك '+eff+' صفحة، فالأفضل تسيبيه فاضي.');
   if (s.binding==='hardcover' && eff < 120) warns.push('الغلاف المقوى بياخد شريط رأس (headband) من 120 صفحة. مش مشكلة، بس تعرفي.');
-  if (ri && ri.generic) warns.push('المقاس المخصص مالوش جدول صفحات رسمي، فالتأكدي من حد الصفحات في أمازون قبل الرفع.');
+  if (ri && ri.generic) warns.push('المقاس المخصص مش منشور له جدول صفحات في أمازون. المقاسات اللي تحت محسوبة صح، لكن أقل وأكبر عدد صفحات لازم تتأكدي منه في حاسبة أمازون قبل الرفع.');
 
   var html = '<div class="big">';
   html += '<div class="box"><div class="k">الغلاف الكامل (مع الـbleed)</div><div class="v">'+D(fmtIn(o.fullW),fmtIn(o.fullH))+' بوصة</div><div class="s">'+D(fmtMm(o.fullW),fmtMm(o.fullH))+' مم · '+D(fmtInt(px(o.fullW)),fmtInt(px(o.fullH)))+' بكسل عند 300</div></div>';
