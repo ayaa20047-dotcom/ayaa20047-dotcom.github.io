@@ -1,0 +1,19 @@
+{
+  "name": "لقمة — سعراتي",
+  "short_name": "لقمة",
+  "description": "تطبيق شخصي لحساب السعرات والماكروز، شغال أوفلاين وكل بياناتك على موبايلك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF7F0",
+  "theme_color": "#14563E",
+  "categories": ["health", "food", "lifestyle"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
