@@ -112,8 +112,20 @@ a{color:var(--acc2)}
     <div>
       <label for="store">السوق</label>
       <select id="store">
-        <option value="com">أمازون أمريكا — amazon.com</option>
-        <option value="de">أمازون ألمانيا — amazon.de</option>
+        <option value="co.uk">بريطانيا — amazon.co.uk</option>
+        <option value="com" selected>أمريكا — amazon.com</option>
+        <option value="de">ألمانيا — amazon.de</option>
+        <option value="fr">فرنسا — amazon.fr</option>
+        <option value="it">إيطاليا — amazon.it</option>
+        <option value="es">إسبانيا — amazon.es</option>
+        <option value="nl">هولندا — amazon.nl</option>
+        <option value="pl">بولندا — amazon.pl</option>
+        <option value="ca">كندا — amazon.ca</option>
+        <option value="com.au">أستراليا — amazon.com.au</option>
+        <option value="co.jp">اليابان — amazon.co.jp</option>
+        <option value="in">الهند — amazon.in</option>
+        <option value="com.br">البرازيل — amazon.com.br</option>
+        <option value="com.mx">المكسيك — amazon.com.mx</option>
       </select>
     </div>
   </div>
@@ -198,9 +210,11 @@ function verdictOf(r){
   var v=r&&r.verdict?String(r.verdict).toLowerCase().trim():"";
   return VERDICTS[v]||{ar:"محتاجة بيانات أكتر",cls:"off",why:"الكتب اللي اتقرت مش كفاية للحكم. جربي تاني أو بكلمة تانية."};
 }
-function cur(mp){ return mp==="amazon.de"?"€":(mp==="amazon.co.uk"?"£":"$"); }
+var SYM={USD:"$",EUR:"€",GBP:"£",JPY:"¥",INR:"₹",BRL:"R$",CAD:"CA$",AUD:"A$",MXN:"MX$",PLN:"zł "};
+function cur(r){ var k=r&&r.currency?String(r.currency).toUpperCase():""; return SYM[k]||(k?k+" ":""); }
 function nInt(n){ return (n===null||n===undefined||isNaN(n))?null:Math.round(n).toLocaleString("en-US"); }
-function nMoney(n,c){ return (n===null||n===undefined||isNaN(n))?null:c+Number(n).toFixed(2); }
+function nMoney(n,c){ if(n===null||n===undefined||isNaN(n)) return null; var v=Number(n).toFixed(2);
+  if(!c) return v; return /\s$/.test(c) ? v+" "+c.trim() : c+v; }
 function el(tag,cls,txt){var e=document.createElement(tag); if(cls)e.className=cls; if(txt!==undefined)e.textContent=txt; return e;}
 
 function statBox(k,v,note){
@@ -226,7 +240,7 @@ function render(rows,meta){
     var top=el("div","top");
     var left=el("div");
     left.appendChild(el("div","kw",r.keyword||""));
-    var c=cur(r.marketplace);
+    var c=cur(r);
     left.appendChild(el("div","meta","كتب مطبوعة · "+(r.marketplace||"")+" · "+(r.booksAnalyzed||0)+" كتاب اتحلل"));
     top.appendChild(left);
     var pill=el("span","pill "+v.cls,v.ar);
