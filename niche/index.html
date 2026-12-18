@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>باحث النيتشات — أمازون KDP</title>
+<style>
+:root{
+  --bg:#0f1420; --card:#182031; --card2:#1e2739; --line:#2b3550;
+  --txt:#eef2f9; --dim:#9aa6bf; --acc:#4ade80; --acc2:#38bdf8;
+  --warn:#fbbf24; --bad:#f87171; --ok:#34d399;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",Arial,sans-serif;
+  font-size:16px; line-height:1.65; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+h1{font-size:21px;margin:0 0 4px;font-weight:700}
+.sub{color:var(--dim);font-size:13.5px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:700}
+label{display:block;font-size:13.5px;color:var(--dim);margin:0 0 6px}
+textarea,select,input[type=password]{
+  width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);
+  border-radius:10px;padding:11px 12px;font-family:inherit;font-size:16px;line-height:1.6;
+}
+textarea{min-height:104px;resize:vertical}
+textarea:focus,select:focus,input:focus{outline:2px solid var(--acc2);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+button{
+  font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:10px;
+  padding:13px 16px;cursor:pointer;background:var(--acc);color:#06220f;width:100%;
+}
+button:disabled{background:#2b3550;color:#8291ad;cursor:not-allowed}
+button.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:600;font-size:14px;padding:9px 12px;width:auto}
+.hint{font-size:13px;color:var(--dim);margin:8px 0 0}
+.hint b{color:var(--txt)}
+.err{background:#3a1a1d;border:1px solid #7f2a30;color:#ffd9d9}
+.err p{margin:0 0 6px}
+.note{background:#12233a;border:1px solid #24466e;color:#cfe3ff}
+.note p{margin:0 0 6px}
+.note b{color:#fff}
+.pill{display:inline-block;font-size:12.5px;padding:3px 9px;border-radius:99px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pill.on{background:#123322;border-color:#1f6b42;color:var(--ok)}
+.pill.off{background:#33280f;border-color:#6b5320;color:var(--warn)}
+.banner{background:#33280f;border:1px solid #6b5320;color:#ffe6a8;border-radius:12px;padding:12px;font-size:14px;margin:0 0 14px}
+.banner b{color:#fff}
+ol.steps{margin:8px 0 0;padding-inline-start:20px;font-size:14px;color:var(--txt)}
+ol.steps li{margin:0 0 8px}
+ol.steps code{background:var(--card2);padding:1px 6px;border-radius:6px;font-size:13px;direction:ltr;display:inline-block}
+a{color:var(--acc2)}
+.niche{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 12px}
+.niche .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.niche .kw{font-size:16.5px;font-weight:700;word-break:break-word}
+.niche .meta{font-size:12.5px;color:var(--dim);margin:2px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0 0}
+.stat{background:var(--card2);border-radius:10px;padding:9px 10px}
+.stat .k{font-size:12px;color:var(--dim);display:block;margin:0 0 2px}
+.stat .v{font-size:17px;font-weight:700;direction:ltr;display:block;text-align:right}
+.stat .v small{font-size:12px;font-weight:400;color:var(--dim)}
+.vd{margin:10px 0 0;font-size:13.5px;color:var(--dim);border-top:1px dashed var(--line);padding-top:9px}
+.vd b{color:var(--txt);font-weight:600}
+.empty{color:var(--dim);font-size:14px;text-align:center;padding:22px 6px}
+.foot{color:#6f7c94;font-size:12px;text-align:center;margin-top:18px;line-height:1.7}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid #06220f55;border-top-color:#06220f;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>باحث النيتشات</h1>
+<p class="sub">اكتبي الكلمات اللي بتفكري فيها، وهيترجعلك لكل واحدة: عدد المنافسين، السعر، التقييمات، أفضل ترتيب مبيعات، وحكم واضح.</p>
+
+<!-- ===== حالة الربط ===== -->
+<div class="card" id="connCard">
+  <h2>١. الربط بحساب Apify <span id="connPill" class="pill off">مش متوصل</span></h2>
+  <div id="connSetup">
+    <p class="hint" style="margin-top:0">محتاجة توكن من حساب Apify المجاني، مرة واحدة بس. بيتحفظ في المتصفح ده لوحده، ومش بيتبعت لحد غير Apify نفسها.</p>
+    <ol class="steps">
+      <li>افتحي <a href="https://console.apify.com/sign-up" target="_blank" rel="noopener">console.apify.com</a> واعملي حساب مجاني (مش محتاج كارت).</li>
+      <li>روحي على <b>Settings</b> ← <b>API &amp; Integrations</b> ← قسم <b>Personal API tokens</b> ← اضغطي <b>Create a new token</b>، وسمّيه <code>aya-niche</code>.</li>
+      <li>انسخي التوكن (بيبدأ بـ <code>apify_api_</code>) والصقيه تحت.</li>
+    </ol>
+    <div style="margin-top:12px">
+      <label for="tokInput">التوكن</label>
+      <input id="tokInput" type="password" autocomplete="off" spellcheck="false" dir="ltr" placeholder="apify_api_...">
+      <div class="row" style="margin-top:10px">
+        <button id="saveTok">احفظي التوكن</button>
+      </div>
+      <p class="hint" id="tokMsg"></p>
+    </div>
+  </div>
+  <div id="connDone" hidden>
+    <p class="hint" style="margin-top:0">متوصل بالتوكن: <b id="tokMask" dir="ltr"></b></p>
+    <div class="row">
+      <button class="ghost" id="changeTok">تغيير التوكن</button>
+      <button class="ghost" id="dropTok">فصل الحساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== البحث ===== -->
+<div class="card">
+  <h2>٢. البحث</h2>
+  <label for="kw">الكلمات، كل واحدة في سطر</label>
+  <textarea id="kw" placeholder="gratitude journal&#10;nurse planner&#10;dog mom notebook"></textarea>
+  <div class="row" style="margin-top:10px">
+    <div>
+      <label for="store">السوق</label>
+      <select id="store">
+        <option value="com">أمازون أمريكا — amazon.com</option>
+        <option value="de">أمازون ألمانيا — amazon.de</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin-top:12px">
+    <button id="go">دوري على النيتشات</button>
+  </div>
+  <p class="hint" id="goHint">من غير توكن، الزرار مش هيشتغل. اعملي الخطوة ١ الأول.</p>
+</div>
+
+<!-- ===== النتيجة ===== -->
+<div id="out">
+  <div class="card">
+    <div class="empty" id="emptyMsg">
+      لسه مفيش نتايج.<br>
+      لما تدوري، كل كلمة هيطلعلك كارت فيه: عدد النتائج، السعر الوسيط، متوسط التقييمات، أفضل ترتيب مبيعات، وحكم بالعربي.
+    </div>
+  </div>
+</div>
+
+<p class="foot">
+  الأرقام بتيجي من أداة <span dir="ltr">memo23/kdp-niche-analyzer</span> على Apify.<br>
+  عدد النتائج اللي أمازون بترجعه تقريبي، والمبيعات تقديرية مش من أمازون.
+</p>
+</div>
+<script>
+(function(){
+"use strict";
+var ACTOR="memo23~kdp-niche-analyzer";
+var ENDPOINT="https://api.apify.com/v2/acts/"+ACTOR+"/run-sync-get-dataset-items";
+var TOKEN_KEY="aya_apify_token";
+var LAST_KEY="aya_niche_last";
+var MAX_KEYWORDS=6;
+var BOOK_BUDGET=30;
+
+var $=function(id){return document.getElementById(id);};
+var kwEl=$("kw"), storeEl=$("store"), goEl=$("go"), goHint=$("goHint"), outEl=$("out");
+
+function store(key,val){try{ if(val===null) localStorage.removeItem(key); else localStorage.setItem(key,val); return true;}catch(e){return false;}}
+function load(key){try{return localStorage.getItem(key);}catch(e){return null;}}
+
+var token=load(TOKEN_KEY)||"";
+
+function mask(t){ if(!t) return ""; if(t.length<=16) return t.slice(0,6)+"…"; return t.slice(0,11)+"…"+t.slice(-4); }
+
+function setConn(){
+  var on=!!token;
+  $("connPill").textContent = on ? "متوصل" : "مش متوصل";
+  $("connPill").className = "pill " + (on?"on":"off");
+  $("connSetup").hidden = on;
+  $("connDone").hidden = !on;
+  if(on) $("tokMask").textContent = mask(token);
+  goEl.disabled = !on || goEl.dataset.busy==="1";
+  goHint.textContent = on
+    ? "كل بحث بيكلف حوالي ٣ سنت من رصيدك المجاني (٥ دولار كل شهر)."
+    : "من غير توكن، الزرار مش هيشتغل. اعملي الخطوة ١ الأول.";
+}
+
+$("saveTok").addEventListener("click",function(){
+  var v=($("tokInput").value||"").trim();
+  var msg=$("tokMsg");
+  if(v.length<20){ msg.textContent="التوكن قصير. انسخيه كامل من صفحة الـ API tokens."; return; }
+  token=v;
+  if(!store(TOKEN_KEY,v)){ msg.textContent="المتصفح مش بيسمح بالتخزين هنا. افتحي الصفحة في وضع عادي مش تصفح خفي."; return; }
+  $("tokInput").value="";
+  msg.textContent="";
+  setConn();
+});
+$("changeTok").addEventListener("click",function(){ $("tokInput").value=""; $("connSetup").hidden=false; $("connDone").hidden=true; $("tokInput").focus(); });
+$("dropTok").addEventListener("click",function(){
+  token=""; store(TOKEN_KEY,null); setConn();
+});
+
+/* ---------- عرض النتيجة ---------- */
+var VERDICTS={
+  "strong opportunity":{ar:"فرصة قوية",cls:"on",why:"طلب كويس ومنافسة قليلة. دي اللي تدوري عليها."},
+  "worth a closer look":{ar:"تستاهل نظرة",cls:"off",why:"فيها طلب ومنافسة معقولة. بصي على أول ١٠ كتب قبل ما تقرري."},
+  "competitive":{ar:"منافسة عالية",cls:"off",why:"فيها طلب، بس اللي قدامك كتير. محتاجة كتب كتير أو سعر أحسن."},
+  "saturated":{ar:"مزحومة",cls:"off",why:"النيتش مليان ومحدش فيه فراغ. الأحسن تدوري على حاجة أضيق."},
+  "low demand":{ar:"طلب ضعيف",cls:"off",why:"مفيش حد بيدور عليها كفاية. مش هتبيعي."}
+};
+function verdictOf(r){
+  var v=r&&r.verdict?String(r.verdict).toLowerCase().trim():"";
+  return VERDICTS[v]||{ar:"محتاجة بيانات أكتر",cls:"off",why:"الكتب اللي اتقرت مش كفاية للحكم. جربي تاني أو بكلمة تانية."};
+}
+function cur(mp){ return mp==="amazon.de"?"€":(mp==="amazon.co.uk"?"£":"$"); }
+function nInt(n){ return (n===null||n===undefined||isNaN(n))?null:Math.round(n).toLocaleString("en-US"); }
+function nMoney(n,c){ return (n===null||n===undefined||isNaN(n))?null:c+Number(n).toFixed(2); }
+function el(tag,cls,txt){var e=document.createElement(tag); if(cls)e.className=cls; if(txt!==undefined)e.textContent=txt; return e;}
+
+function statBox(k,v,note){
+  var d=el("div","stat");
+  d.appendChild(el("span","k",k));
+  var vv=el("span","v");
+  vv.appendChild(document.createTextNode(v===null?"—":v));
+  if(note&&v!==null){ var s=el("small",null," "+note); vv.appendChild(s); }
+  d.appendChild(vv);
+  return d;
+}
+
+function render(rows,meta){
+  outEl.textContent="";
+  if(meta&&meta.ts){
+    var m=el("p","sub","آخر بحث: "+new Date(meta.ts).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"short",timeStyle:"short"})+" — "+rows.length.toLocaleString("en-US")+" كلمة");
+    m.style.margin="0 2px 10px";
+    outEl.appendChild(m);
+  }
+  rows.forEach(function(r){
+    var v=verdictOf(r);
+    var card=el("div","niche");
+    var top=el("div","top");
+    var left=el("div");
+    left.appendChild(el("div","kw",r.keyword||""));
+    var c=cur(r.marketplace);
+    left.appendChild(el("div","meta","كتب مطبوعة · "+(r.marketplace||"")+" · "+(r.booksAnalyzed||0)+" كتاب اتحلل"));
+    top.appendChild(left);
+    var pill=el("span","pill "+v.cls,v.ar);
+    top.appendChild(pill);
+    card.appendChild(top);
+
+    var g=el("div","stats");
+    var rc=r.resultCount;
+    var rcTxt=rc===null||rc===undefined?null:nInt(rc)+(r.resultCountIsLowerBound?"+":"");
+    g.appendChild(statBox("عدد النتائج",rcTxt,r.resultCountIsLowerBound?"أكتر من":""));
+    g.appendChild(statBox("السعر الوسيط",nMoney(r.medianPrice,c)));
+    g.appendChild(statBox("متوسط التقييمات",nInt(r.medianReviews)));
+    g.appendChild(statBox("أفضل ترتيب مبيعات",nInt(r.bestBsr),"الأقل أحسن"));
+    card.appendChild(g);
+
+    var d=el("p","vd");
+    var b=el("b",null,"الحكم: "+v.ar);
+    d.appendChild(b);
+    if(typeof r.opportunityScore==="number"){ d.appendChild(document.createTextNode(" (درجة "+Math.round(r.opportunityScore)+"/100)")); }
+    d.appendChild(document.createElement("br"));
+    d.appendChild(document.createTextNode(v.why));
+    card.appendChild(d);
+    outEl.appendChild(card);
+  });
+}
+
+/* ---------- الأخطاء ---------- */
+function showError(title,lines){
+  outEl.textContent="";
+  var c=el("div","card err");
+  var p=el("p"); p.appendChild(el("b",null,title)); c.appendChild(p);
+  (lines||[]).forEach(function(t){ c.appendChild(el("p",null,t)); });
+  outEl.appendChild(c);
+  outEl.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showNote(title,lines){
+  outEl.textContent="";
+  var c=el("div","card note");
+  var p=el("p"); p.appendChild(el("b",null,title)); c.appendChild(p);
+  (lines||[]).forEach(function(t){ c.appendChild(el("p",null,t)); });
+  outEl.appendChild(c);
+}
+function parseKeywords(raw){
+  var seen={},out=[];
+  (raw||"").split(/[\n,]+/).forEach(function(s){
+    var k=s.trim().replace(/\s+/g," ");
+    if(!k) return;
+    var key=k.toLowerCase();
+    if(seen[key]) return;
+    seen[key]=1; out.push(k);
+  });
+  return out;
+}
+
+/* ---------- التشغيل ---------- */
+var busy=false, ticker=null;
+function setBusy(on,label){
+  busy=on; goEl.dataset.busy=on?"1":"0";
+  goEl.disabled=on||!token;
+  kwEl.disabled=on; storeEl.disabled=on;
+  if(on){
+    var t0=Date.now();
+    var paint=function(){
+      var s=Math.round((Date.now()-t0)/1000);
+      goEl.innerHTML='<span class="spin"></span>'+label+" — "+s+" ثانية";
+    };
+    paint(); ticker=setInterval(paint,1000);
+  }else{
+    if(ticker){clearInterval(ticker);ticker=null;}
+    goEl.textContent="دوري على النيتشات";
+  }
+}
+
+goEl.addEventListener("click",function(){
+  if(busy) return;
+  if(!token){ showError("محتاجة توكن Apify الأول.",["روحي على الخطوة ١ فوق، واعملي حساب مجاني وخدي التوكن."]); return; }
+  var kws=parseKeywords(kwEl.value);
+  if(kws.length===0){ showError("مفيش كلمات.",["اكتبي كلمة أو أكتر، كل واحدة في سطر. مثال: gratitude journal"]); return; }
+  if(kws.length>MAX_KEYWORDS){ showError("كلمات كتير في مرة واحدة.",["أقصى حاجة "+MAX_KEYWORDS+" كلمات في البحث الواحد، عشان الرصيد المجاني يكفي. اقسميهم على مرتين."]); return; }
+
+  var per=Math.max(5,Math.min(30,Math.floor(BOOK_BUDGET/kws.length)));
+  var mp=storeEl.value;
+  var body={
+    keywords:kws,
+    marketplaces:[mp],
+    departments:["books"],
+    maxBooksPerKeyword:per,
+    maxNiches:kws.length,
+    includeAutocompleteSuggestions:false,
+    compact:true,
+    excludeEmptyFields:true
+  };
+
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},300000):null;
+
+  setBusy(true,"بيدور");
+  showNote("بندور دلوقتي…",["الأداة بتقرا أمازون كتاب كتاب، فالبحث بياخد من دقيقة لـ ٣ دقايق. سيبيه مفتوح."]);
+
+  fetch(ENDPOINT+"?format=json&clean=true",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify(body),
+    signal:ctl?ctl.signal:undefined
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res.text().then(function(txt){
+      var data=null;
+      try{ data=JSON.parse(txt); }catch(e){ data=null; }
+      if(!res.ok){
+        var e=(data&&data.error)||{};
+        var t=String(e.type||""), m=String(e.message||"");
+        if(res.status===401){
+          if(t.indexOf("token-not-provided")>-1) showError("الطلب وصل من غير توكن.",["التوكن مش محفوظ صح. الصقيه تاني في الخطوة ١."]);
+          else showError("التوكن غلط أو اتلغى.",["روحي console.apify.com ← Settings ← Integrations، اعملي توكن جديد، والصقيه في الخطوة ١."]);
+        }else if(res.status===402||res.status===403){
+          showError("الحساب مش مسموح له أو الرصيد خلص.",["افتحي console.apify.com وشوفي الـ Billing / Usage. الرصيد المجاني بيتجدد أول كل شهر."]);
+        }else if(res.status===408){
+          showError("البحث خد أكتر من ٥ دقايق ووقف.",["قللي عدد الكلمات لـ ٢ أو ٣ وجربي تاني."]);
+        }else if(res.status===429){
+          showError("طلبات كتير ورا بعض.",["استني دقيقة وجربي تاني."]);
+        }else{
+          showError("أبيفاي رفضت الطلب (كود "+res.status+").",[m||t||"مفيش تفاصيل زيادة من السيرفر."]);
+        }
+        return null;
+      }
+      if(!Array.isArray(data)){ showError("الرد مش مفهوم.",["الأداة رجعت حاجة مش متوقعة. جربي تاني بعد شوية."]); return null; }
+      var rows=data.filter(function(x){return x&&x.recordType==="niche";});
+      if(rows.length===0){ showError("مفيش نتايج.",["الأداة اشتغلت بس مارجعتش ملخص ولا نيتش. جربي كلمة تانية أو استني وجربي تاني."]); return null; }
+      var order={}; kws.forEach(function(k,i){order[k.toLowerCase()]=i;});
+      rows.sort(function(a,b){
+        var ai=order[String(a.keyword||"").toLowerCase()], bi=order[String(b.keyword||"").toLowerCase()];
+        if(ai===undefined)ai=99; if(bi===undefined)bi=99; return ai-bi;
+      });
+      var meta={ts:Date.now()};
+      render(rows,meta);
+      store(LAST_KEY,JSON.stringify({ts:meta.ts,rows:rows}));
+      outEl.scrollIntoView({behavior:"smooth",block:"start"});
+      return rows;
+    });
+  }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    var aborted=err&&(err.name==="AbortError");
+    if(aborted) showError("البحث خد أكتر من ٥ دقايق ووقف.",["قللي عدد الكلمات وجربي تاني."]);
+    else showError("مش قادر أوصل لـ أبيفاي.",["اتأكدي إن النت شغال، وإن في متصفح تاني الصفحة بتشتغل فيه. لو المشكلة مستمرة، التوكن ممكن يكون اتلغى."]);
+  }).then(function(){
+    setBusy(false);
+  });
+});
+
+/* ---------- البداية ---------- */
+setConn();
+(function(){
+  var raw=load(LAST_KEY);
+  if(!raw) return;
+  try{
+    var d=JSON.parse(raw);
+    if(d&&d.rows&&d.rows.length){ render(d.rows,{ts:d.ts}); }
+  }catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
