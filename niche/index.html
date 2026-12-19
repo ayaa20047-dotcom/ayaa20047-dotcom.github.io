@@ -23,7 +23,7 @@ h1{font-size:21px;margin:0 0 4px;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
 .card h2{font-size:15px;margin:0 0 10px;font-weight:700}
 label{display:block;font-size:13.5px;color:var(--dim);margin:0 0 6px}
-textarea,select,input[type=password]{
+textarea,select,input[type=password],input[type=text]{
   width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);
   border-radius:10px;padding:11px 12px;font-family:inherit;font-size:16px;line-height:1.6;
 }
@@ -68,6 +68,19 @@ a{color:var(--acc2)}
 .foot{color:#6f7c94;font-size:12px;text-align:center;margin-top:18px;line-height:1.7}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid #06220f55;border-top-color:#06220f;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px;margin-inline-end:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
+
+/* ===== كلمات طويلة من عناوين الكتب ===== */
+.sugg{display:block;width:100%;text-align:start;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin:0 0 7px;color:var(--txt);font-weight:600;cursor:pointer}
+.sugg:active{border-color:var(--acc);background:#1a2b21}
+.sugg .ph{display:block;font-size:15.5px;font-weight:700;direction:ltr;text-align:start;word-break:break-word;line-height:1.4}
+.sugg .nu{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 0;font-size:12.5px;color:var(--dim);font-weight:400}
+.sugg .tag{font-size:11px;padding:2px 8px;border-radius:99px;background:#123322;border:1px solid #1f6b42;color:var(--ok);white-space:nowrap}
+.sugg .bar{display:block;height:4px;border-radius:99px;background:#2b3550;overflow:hidden;margin:5px 0 0}
+.sugg .bar i{display:block;height:100%;background:var(--acc2);border-radius:99px}
+.sugg.added{border-color:#1f6b42;background:#14261c}
+.sugg.added .ph{color:var(--ok)}
+.ltnote{font-size:12.5px;color:var(--dim);margin:10px 0 0;border-top:1px dashed var(--line);padding-top:9px;line-height:1.7}
+.ltnote b{color:var(--txt)}
 </style>
 </head>
 <body>
@@ -133,6 +146,7 @@ a{color:var(--acc2)}
     <button id="go">دوري على النيتشات</button>
   </div>
   <p class="hint" id="goHint">من غير توكن، الزرار مش هيشتغل. اعملي الخطوة ١ الأول.</p>
+  <p class="hint" style="margin-top:10px">مش لاقية كلمة تبدأي بيها؟ <a href="#ltCard">اقتراحي كلمات طويلة من عناوين الكتب ↓</a></p>
 </div>
 
 <!-- ===== النتيجة ===== -->
@@ -143,6 +157,37 @@ a{color:var(--acc2)}
       لما تدوري، كل كلمة هيطلعلك كارت فيه: عدد النتائج، السعر الوسيط، متوسط التقييمات، أفضل ترتيب مبيعات، وحكم بالعربي.
     </div>
   </div>
+</div>
+
+<!-- ===== كلمات طويلة من عناوين الكتب ===== -->
+<div class="card" id="ltCard">
+  <h2>٣. كلمات طويلة من عناوين الكتب</h2>
+  <p class="hint" style="margin-top:0">
+    اكتبي كلمة واحدة عامة، والأداة تقرا عناوين الكتب اللي بتظهر في نتايج أمازون عليها،
+    وتطلّعلك العبارات اللي الكتب نفسها بتستخدمها في عنوانها.
+    دوسي على أي عبارة تتضاف في خانة الكلمات فوق، وبعدها اضغطي «دوري على النيتشات» زي العادي.
+  </p>
+  <div class="row">
+    <div style="flex:1 1 190px">
+      <label for="ltKw">الكلمة العامة</label>
+      <input id="ltKw" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="logbook">
+    </div>
+    <div style="flex:0 1 170px">
+      <label for="ltCount">كام عنوان</label>
+      <select id="ltCount">
+        <option value="10">١٠ عناوين</option>
+        <option value="20">٢٠ عنوان</option>
+        <option value="30" selected>٣٠ عنوان</option>
+        <option value="50">٥٠ عنوان — خطة مدفوعة</option>
+        <option value="100">١٠٠ عنوان — خطة مدفوعة</option>
+      </select>
+    </div>
+  </div>
+  <p class="hint">السوق: <b id="ltStoreLbl">أمريكا — amazon.com</b> — نفس اللي في الخطوة ٢، بيتغيّر من هناك.</p>
+  <button id="ltGo">اقترحي كلمات طويلة</button>
+  <p class="hint" id="ltHint">الاقتراح بيكلف حوالي ٢ سنت من رصيدك، لأن الأداة بتقرا العناوين بس من غير ما تفتح صفحة كل كتاب.</p>
+  <p class="hint" id="ltMsg" style="color:var(--ok)"></p>
+  <div id="ltOut"></div>
 </div>
 
 <p class="foot">
@@ -181,6 +226,7 @@ function setConn(){
   goHint.textContent = on
     ? "كل بحث بيكلف حوالي ٣ سنت من رصيدك المجاني (٥ دولار كل شهر)."
     : "من غير توكن، الزرار مش هيشتغل. اعملي الخطوة ١ الأول.";
+  if(typeof ltSync==="function") ltSync();
 }
 
 $("saveTok").addEventListener("click",function(){
@@ -390,6 +436,399 @@ goEl.addEventListener("click",function(){
     setBusy(false);
   });
 });
+
+/* ================= كلمات طويلة من عناوين الكتب ================= */
+var LT_KEY="aya_lt_last";
+var LT_LIMIT=20;
+var LT_MAX=80;
+
+var ltKwEl=$("ltKw"), ltCountEl=$("ltCount"), ltGoEl=$("ltGo"), ltOutEl=$("ltOut"), ltStoreLbl=$("ltStoreLbl"), ltMsgEl=$("ltMsg");
+var ltBusy=false, ltTicker=null, ltCache=null;
+
+/* ---------- محرك استخراج العبارات: من غير أي مكتبة ---------- */
+var STOPWORDS=("a an the and or but for with without to of in on at by from as is are was were be been being this that these those your my our his her its their it you i we they he she not no all any more most very just too also than then so if when how what which who whom whose do does did done can could should would will may might must about into over under between out up down off again once here why because while during before after above below both each few other some such only own same till until per via vs etc "
+  +"der die das den dem des ein eine einer eines einem einen und oder fur mit von zu im am auf aus bei nach uber unter ist sind nicht auch wie "
+  +"le la les un une des du de et ou pour avec sans sur dans par au aux en est sont ce cette ces qui que "
+  +"el los las unos unas del y o para con sin sobre por al es son "
+  +"il lo gli uno di della e su da che sono "
+  +"os as um uma do da em no na sao "
+  +"het een of van op te dat zijn "
+  +"w z na do dla nie to jest sa od po").split(/\s+/).filter(Boolean);
+var STOP={}; STOPWORDS.forEach(function(w){STOP[w]=1;});
+var NOISE={};
+"paperback hardcover kindle edition vol volume pages page inch inches cm mm xl ebook".split(" ").forEach(function(w){NOISE[w]=1;});
+
+function ltPlain(t){ try{ return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,""); }catch(e){ return String(t); } }
+function ltSquash(s){ return String(s||"").toLowerCase().replace(/[^0-9a-z\u00c0-\u024f\u0600-\u06ff\u0400-\u04ff\u3040-\u30ff\u4e00-\u9fff]+/g,""); }
+
+/* العنوان بيتقطع عند النقطتين والشرطة والأقواس والفواصل،
+   عشان مانطلعش عبارات ملهاش معنى زي "book ham" */
+var LT_PUNCT=null;
+try{ LT_PUNCT=new RegExp("[\\p{P}\\p{S}]+","gu"); }catch(e){ LT_PUNCT=null; }
+
+function ltSegments(title){
+  var s=String(title||"").toLowerCase();
+  s=s.replace(/[:|,;\/\\()\[\]{}"\u201c\u201d\u00ab\u00bb\u2013\u2014\u2022\u00b7!?\u061f\u060c]+/g,"\u0001");
+  var out=[];
+  s.split("\u0001").forEach(function(part){
+    if(LT_PUNCT) part=part.replace(LT_PUNCT," ");
+    else part=part.replace(/[^0-9a-z\u00c0-\u024f\u0600-\u06ff ]+/g," ");
+    var toks=part.split(/\s+/).filter(function(t){ return t && t.length>=2 && !/[0-9]/.test(t); });
+    if(toks.length) out.push(toks);
+  });
+  return out;
+}
+function ltTokens(title){ var o=[]; ltSegments(title).forEach(function(s){o=o.concat(s);}); return o; }
+function ltHasSub(small,big){
+  if(!small.length||small.length>big.length) return false;
+  for(var i=0;i+small.length<=big.length;i++){
+    var ok=true;
+    for(var j=0;j<small.length;j++){ if(big[i+j]!==small[j]){ ok=false; break; } }
+    if(ok) return true;
+  }
+  return false;
+}
+
+function ltSuggest(titles,seed,opts){
+  opts=opts||{};
+  var minCount=opts.minCount||2, maxWords=opts.maxPhraseWords||6, limit=opts.limit||LT_LIMIT;
+  var list=[], used=0, seenTitle={};
+  (titles||[]).forEach(function(t){
+    var segs=ltSegments(t);
+    if(!segs.length) return;
+    var sig=ltTokens(t).join(" ");
+    if(!sig||seenTitle[sig]) return;
+    seenTitle[sig]=1; list.push(segs); used++;
+  });
+
+  var counts={};
+  list.forEach(function(segs){
+    var here={};
+    segs.forEach(function(toks){
+      for(var n=2;n<=maxWords;n++){
+        for(var i=0;i+n<=toks.length;i++){
+          var key=toks.slice(i,i+n).join(" ");
+          if(here[key]) continue;
+          here[key]=1; counts[key]=(counts[key]||0)+1;
+        }
+      }
+    });
+  });
+
+  var seedToks=ltTokens(seed), seedSq=ltSquash(seed), cands=[];
+  Object.keys(counts).forEach(function(key){
+    var c=counts[key];
+    if(c<minCount) return;
+    var toks=key.split(" "), i, allStop=true, noisy=false;
+    if(STOP[ltPlain(toks[0])]||STOP[ltPlain(toks[toks.length-1])]) return;
+    for(i=0;i<toks.length;i++){
+      if(!STOP[ltPlain(toks[i])]) allStop=false;
+      if(NOISE[ltPlain(toks[i])]) noisy=true;
+    }
+    if(allStop||noisy) return;
+    if(ltSquash(key)===seedSq) return;
+    if(seedToks.length>=toks.length && ltHasSub(toks,seedToks)) return;
+    cands.push({phrase:key,count:c,words:toks.length,toks:toks});
+  });
+
+  var idx={};
+  cands.forEach(function(x){
+    var ck=String(x.count), seen={};
+    for(var i=0;i<x.toks.length;i++){
+      var t=x.toks[i];
+      if(seen[t]) continue;
+      seen[t]=1;
+      var k=ck+"|"+t;
+      (idx[k]||(idx[k]=[])).push(x);
+    }
+  });
+  cands=cands.filter(function(x){
+    var bucket=idx[String(x.count)+"|"+x.toks[0]]||[];
+    for(var i=0;i<bucket.length;i++){
+      var y=bucket[i];
+      if(y.words<=x.words) continue;
+      if(ltHasSub(x.toks,y.toks)) return false;
+    }
+    return true;
+  });
+
+  var best={};
+  cands.forEach(function(x){
+    var k=ltSquash(x.phrase), p=best[k];
+    if(!p||x.count>p.count||(x.count===p.count&&x.words>p.words)) best[k]=x;
+  });
+  cands=Object.keys(best).map(function(k){return best[k];});
+  cands.forEach(function(x){ x.hasSeed=!!seedSq && ltSquash(x.phrase).indexOf(seedSq)>-1; });
+  cands.sort(function(a,b){
+    if(b.count!==a.count) return b.count-a.count;
+    if(b.words!==a.words) return b.words-a.words;
+    return a.phrase<b.phrase?-1:a.phrase>b.phrase?1:0;
+  });
+  return {phrases:cands.slice(0,limit),found:cands.length,titlesUsed:used};
+}
+
+/* ---------- الحالة والزرار ---------- */
+var LT_STORE={};
+(function(){
+  for(var i=0;i<storeEl.options.length;i++){ LT_STORE[storeEl.options[i].value]=storeEl.options[i].textContent; }
+})();
+
+function ltSync(){
+  if(!ltGoEl) return;
+  ltStoreLbl.textContent=LT_STORE[storeEl.value]||storeEl.value;
+  ltGoEl.disabled=ltBusy||!token;
+  ltKwEl.disabled=ltBusy;
+  ltCountEl.disabled=ltBusy;
+}
+storeEl.addEventListener("change",function(){
+  ltStoreLbl.textContent=LT_STORE[storeEl.value]||storeEl.value;
+});
+
+function ltErr(title,lines){
+  ltOutEl.textContent="";
+  var c=el("div","err");
+  var p=el("p"); p.appendChild(el("b",null,title)); c.appendChild(p);
+  (lines||[]).forEach(function(t){ c.appendChild(el("p",null,t)); });
+  ltOutEl.appendChild(c);
+}
+function ltNote(txt){
+  ltOutEl.textContent="";
+  var c=el("div","note");
+  var p=el("p"); p.appendChild(el("b",null,txt)); c.appendChild(p);
+  ltOutEl.appendChild(c);
+}
+
+function ltSetBusy(on,label){
+  ltBusy=on;
+  ltSync();
+  if(on){
+    var t0=Date.now();
+    var paint=function(){
+      var s=Math.round((Date.now()-t0)/1000);
+      ltGoEl.innerHTML='<span class="spin"></span>'+label+" — "+s+" ثانية";
+    };
+    paint(); ltTicker=setInterval(paint,1000);
+  }else{
+    if(ltTicker){clearInterval(ltTicker);ltTicker=null;}
+    ltGoEl.textContent="اقترحي كلمات طويلة";
+  }
+}
+
+/* ---------- عرض الاقتراحات ---------- */
+function ltCountInBox(){
+  var k=parseKeywords(kwEl.value);
+  return k.length;
+}
+function ltUpdateUpBtn(btn){
+  if(!btn) return;
+  var n=ltCountInBox();
+  btn.textContent="↑ روحي لخانة الكلمات"+(n?" ("+n+")":"");
+}
+
+function ltAddPhrase(phrase,btn){
+  var cur=parseKeywords(kwEl.value);
+  var low=phrase.toLowerCase();
+  var already=false;
+  cur.forEach(function(k){ if(k.toLowerCase()===low) already=true; });
+  if(already){
+    btn.className="sugg added";
+    ltMsgEl.textContent="العبارة دي موجودة في الخانة أصلاً.";
+    return;
+  }
+  if(cur.length>=MAX_KEYWORDS){
+    ltMsgEl.textContent="الحد "+MAX_KEYWORDS+" كلمات في البحث الواحد. امسحي واحدة من الخانة فوق، وبعدين دوسي على العبارة تاني.";
+    kwEl.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
+  var base=(kwEl.value||"").replace(/\s+$/,"");
+  kwEl.value=base?base+"\n"+phrase:phrase;
+  btn.className="sugg added";
+  ltMsgEl.textContent="اتضافت: "+phrase+" — تقدر تدوس على غيرها، ولما تخلص روحي فوق ودوسي «دوري على النيتشات».";
+  ltUpdateUpBtn(document.getElementById("ltUp"));
+  kwEl.style.outline="2px solid var(--acc)";
+  setTimeout(function(){ kwEl.style.outline=""; },1100);
+}
+
+function ltSuggButton(p,total,onUp){
+  var b=el("button","sugg");
+  b.type="button";
+  b.appendChild(el("span","ph",p.phrase));
+  var nu=el("span","nu");
+  nu.appendChild(el("span",null,p.count+" من "+total+" عنوان"));
+  if(p.hasSeed) nu.appendChild(el("span","tag","فيها كلمتك"));
+  b.appendChild(nu);
+  var bar=el("span","bar");
+  var fill=el("i");
+  fill.style.width=Math.max(6,Math.round((p.count/Math.max(total,1))*100))+"%";
+  bar.appendChild(fill);
+  b.appendChild(bar);
+  b.addEventListener("click",function(){ ltAddPhrase(p.phrase,b); });
+  return b;
+}
+
+function ltRender(data){
+  ltCache=data;
+  ltOutEl.textContent="";
+  var wrap=el("div");
+
+  var head=el("p","hint");
+  head.appendChild(document.createTextNode("قرأنا "));
+  head.appendChild(el("b",null,String(data.titlesUsed)));
+  head.appendChild(document.createTextNode(" عنوان من نتايج أمازون على «"+data.seed+"» في "+data.mpLabel+"."));
+  head.style.margin="0 0 8px";
+  wrap.appendChild(head);
+
+  if(data.titlesUsed<data.requested){
+    var short=el("p","hint","أمازون رجعت "+data.titlesUsed+" عنوان بس من "+data.requested+" طلبتها. العدّاد تحت محسوب على الـ"+data.titlesUsed+" دول.");
+    short.style.margin="0 0 10px";
+    wrap.appendChild(short);
+  }
+
+  if(!data.phrases.length){
+    var e=el("div","note");
+    var p1=el("p"); p1.appendChild(el("b",null,"مفيش عبارة اتكررت في العناوين دي."));
+    e.appendChild(p1);
+    e.appendChild(el("p",null,"يعني كل عنوان مكتوب بطريقة مختلفة، فمفيش نمط واضح تقدر تعتمد عليه."));
+    e.appendChild(el("p",null,"جربي حاجة من دول: كلمة أوسع (مثلاً planner بدل nurse planner)، أو زوّدي عدد العناوين، أو غيّري السوق."));
+    wrap.appendChild(e);
+  }else{
+    var list=el("div");
+    data.phrases.forEach(function(p){ list.appendChild(ltSuggButton(p,data.titlesUsed)); });
+    wrap.appendChild(list);
+
+    var rest=data.rest||[], idx=0, CHUNK=20;
+    var more=el("button","ghost","");
+    more.type="button";
+    more.style.margin="2px 0 10px";
+    function updMore(){
+      var left=rest.length-idx;
+      if(left<=0){ if(more.parentNode) more.remove(); return; }
+      more.textContent="اعرضي باقي العبارات ("+left+")";
+    }
+    more.addEventListener("click",function(){
+      rest.slice(idx,idx+CHUNK).forEach(function(p){ list.appendChild(ltSuggButton(p,data.titlesUsed)); });
+      idx+=CHUNK;
+      updMore();
+    });
+    wrap.appendChild(more);
+    updMore();
+  }
+
+  var foot=el("p","ltnote");
+  foot.appendChild(el("b",null,"العدّاد معناه إيه: "));
+  foot.appendChild(document.createTextNode("كام عنوان من الـ"+data.titlesUsed+" اللي اتقرت فيه العبارة دي. دي عناوين أول النتايج بس، مش كل كتب أمازون، ودي مش أرقام بحث ولا حجم طلب — بس دليل إن الكتب اللي بتظهر فعلاً بتستخدم العبارة دي في عنوانها."));
+  wrap.appendChild(foot);
+
+  var up=el("button","ghost","↑ روحي لخانة الكلمات");
+  up.type="button"; up.id="ltUp";
+  up.style.margin="10px 0 0";
+  up.addEventListener("click",function(){ kwEl.scrollIntoView({behavior:"smooth",block:"center"}); kwEl.focus({preventScroll:true}); });
+  ltUpdateUpBtn(up);
+  wrap.appendChild(up);
+
+  ltOutEl.appendChild(wrap);
+  ltMsgEl.textContent="";
+}
+
+/* ---------- التشغيل ---------- */
+function ltFail(res,data){
+  var e=(data&&data.error)||{}, t=String(e.type||""), m=String(e.message||"");
+  if(res.status===401){
+    if(t.indexOf("token-not-provided")>-1){ ltErr("الطلب وصل من غير توكن.",["التوكن مش محفوظ صح. الصقيه تاني في الخطوة ١."]); return; }
+    ltErr("التوكن غلط أو اتلغى.",["روحي console.apify.com ← Settings ← Integrations، اعملي توكن جديد، والصقيه في الخطوة ١."]); return;
+  }
+  if(res.status===402||res.status===403){
+    ltErr("الحساب مش مسموح له أو الرصيد خلص.",["افتحي console.apify.com وشوفي الـ Billing / Usage. الرصيد المجاني بيتجدد أول كل شهر.","لو كنتي طالبة أكتر من ٣٠ عنوان على حساب مجاني، رجّعيها ٣٠ وجربي."]); return;
+  }
+  if(res.status===408){ ltErr("الطلب خد أكتر من ٥ دقايق ووقف.",["قللي عدد العناوين لـ ١٠ وجربي تاني."]); return; }
+  if(res.status===429){ ltErr("طلبات كتير ورا بعض.",["استني دقيقة وجربي تاني."]); return; }
+  ltErr("أبيفاي رفضت الطلب (كود "+res.status+").",[m||t||"مفيش تفاصيل زيادة من السيرفر."]);
+}
+
+ltGoEl.addEventListener("click",function(){
+  if(ltBusy) return;
+  if(!token){ ltErr("محتاجة توكن Apify الأول.",["روحي على الخطوة ١ فوق، واعملي حساب مجاني وخدي التوكن، والصقيه."]); return; }
+  var seed=(ltKwEl.value||"").trim().replace(/\s+/g," ");
+  if(seed.length<2){ ltErr("اكتبي كلمة واحدة عامة الأول.",["مثال: logbook أو coloring book أو gratitude journal.","سيبها قصيرة، عشان العناوين اللي هترجع تكون كلها على نفس الموضوع."]); return; }
+  var n=parseInt(ltCountEl.value,10); if(!n||n<5) n=30; if(n>100) n=100;
+  var mp=storeEl.value, mpLabel=LT_STORE[mp]||mp;
+
+  var body={
+    keywords:[seed],
+    marketplaces:[mp],
+    departments:["books"],
+    maxBooksPerKeyword:n,
+    maxNiches:1,
+    fetchBookDetails:false,
+    includeSponsored:false,
+    includeAutocompleteSuggestions:false,
+    compact:true,
+    excludeEmptyFields:true
+  };
+
+  var ctl=("AbortController" in window)?new AbortController():null;
+  var timer=ctl?setTimeout(function(){ctl.abort();},300000):null;
+
+  ltSetBusy(true,"بيدور");
+  ltNote("بنجيب العناوين…");
+
+  fetch(ENDPOINT+"?format=json&clean=true",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify(body),
+    signal:ctl?ctl.signal:undefined
+  }).then(function(res){
+    if(timer) clearTimeout(timer);
+    return res.text().then(function(txt){
+      var data=null;
+      try{ data=JSON.parse(txt); }catch(e){ data=null; }
+      if(!res.ok){ ltFail(res,data); return; }
+      if(!Array.isArray(data)){ ltErr("الرد مش مفهوم.",["أبيفاي رجعت حاجة مش متوقعة. جربي تاني بعد شوية."]); return; }
+
+      var titles=[];
+      data.forEach(function(row){
+        if(!row) return;
+        if(row.title && (!row.recordType || row.recordType==="book")) titles.push(String(row.title));
+      });
+
+      if(!titles.length){
+        ltErr("مفيش عناوين رجعت.",[
+          "الأداة اشتغلت بس ملقيتش كتب بالكلمة دي في السوق اللي مختار.",
+          "جربي: كلمة أوسع، أو سوق تاني (أمريكا وبريطانيا فيهم أكتر كتب)، أو زوّدي عدد العناوين.",
+          "لو الموضوع اتكرر مع كلمات واضحة زي coloring book، ابعتلي screenshot للرسالة دي."
+        ]);
+        return;
+      }
+
+      var all=ltSuggest(titles,seed,{limit:LT_MAX});
+      var r={phrases:all.phrases.slice(0,LT_LIMIT),found:all.found,titlesUsed:all.titlesUsed};
+      var rest=all.phrases.slice(LT_LIMIT);
+      var payload={
+        ts:Date.now(), seed:seed, mp:mp, mpLabel:mpLabel,
+        requested:n, titlesUsed:r.titlesUsed, found:r.found,
+        phrases:r.phrases, rest:rest
+      };
+      ltRender(payload);
+      try{ store(LT_KEY,JSON.stringify(payload)); }catch(e){}
+      ltOutEl.scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    if(err&&err.name==="AbortError"){ ltErr("الطلب خد أكتر من ٥ دقايق ووقف.",["قللي عدد العناوين لـ ١٠ وجربي تاني."]); }
+    else{ ltErr("مش قادر أوصل لـ أبيفاي.",["اتأكدي إن النت شغال وجربي تاني. لو المشكلة مستمرة، التوكن ممكن يكون اتلغى أو الصفحة اتفتحت في تصفح خفي."]); }
+  }).then(function(){ ltSetBusy(false); });
+});
+
+/* استرجاع آخر اقتراحات من غير ما تدفع تاني */
+(function(){
+  var raw=load(LT_KEY);
+  if(!raw) return;
+  try{
+    var d=JSON.parse(raw);
+    if(d&&d.phrases&&d.phrases.length){ ltKwEl.value=d.seed||""; ltRender(d); }
+  }catch(e){}
+})();
+ltSync();
 
 /* ---------- البداية ---------- */
 setConn();
