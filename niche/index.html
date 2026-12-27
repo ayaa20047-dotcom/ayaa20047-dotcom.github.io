@@ -159,9 +159,25 @@ a{color:var(--acc2)}
   </div>
 </div>
 
+<!-- ===== ٣. اكتشاف نيتشات ===== -->
+<div class="card" id="discCard">
+  <h2>٣. اكتشاف نيتشات لوحدها</h2>
+  <p class="hint" style="margin-top:0">
+    بدل ما تكتبي كل كلمة بنفسك: الأداة بتاخد الكلمات اللي تحت، بتجيب الاقتراحات اللي أمازون نفسها بتقترحها عليها،
+    وبعدها بتحلل أول ٥ كتب في كل واحدة، وترتبهم من الأسهل للأصعب. كل اللي تعمليه إنك تدوسي الزرار.
+  </p>
+  <label for="discSeeds">الكلمات اللي تبدأي منها — كل واحدة في سطر (٦ بالكتير)</label>
+  <textarea id="discSeeds" dir="ltr" spellcheck="false" rows="6" placeholder="gratitude journal&#10;nurse planner"></textarea>
+  <p class="hint" id="discCost"></p>
+  <div style="margin-top:12px"><button id="discGo">اكتشفي</button></div>
+  <p class="hint" id="discCap"></p>
+  <p class="hint" id="discMsg" style="color:var(--ok)"></p>
+  <div id="discOut"></div>
+</div>
+
 <!-- ===== كلمات طويلة من عناوين الكتب ===== -->
 <div class="card" id="ltCard">
-  <h2>٣. كلمات طويلة من عناوين الكتب</h2>
+  <h2>٤. كلمات طويلة من عناوين الكتب</h2>
   <p class="hint" style="margin-top:0">
     اكتبي كلمة واحدة عامة، والأداة تقرا عناوين الكتب اللي بتظهر في نتايج أمازون عليها،
     وتطلّعلك العبارات اللي الكتب نفسها بتستخدمها في عنوانها.
@@ -212,9 +228,19 @@ function store(key,val){try{ if(val===null) localStorage.removeItem(key); else l
 function load(key){try{return localStorage.getItem(key);}catch(e){return null;}}
 
 var token=load(TOKEN_KEY)||"";
+kwEl.addEventListener("input",function(){ if(token){ goHint.textContent=costLine(); } });
 
 function mask(t){ if(!t) return ""; if(t.length<=16) return t.slice(0,6)+"…"; return t.slice(0,11)+"…"+t.slice(-4); }
 
+/* السعر الحقيقي لكل بحث: ٠.١١٥ سنت للكتاب + ٠.٢ سنت لكل كلمة */
+var P_BOOK=0.00115, P_SUM=0.002, P_START=0.00005;
+function costLine(){
+  var n=parseKeywords(kwEl.value).length; if(n<1) n=1; if(n>MAX_KEYWORDS) n=MAX_KEYWORDS;
+  var per=Math.max(5,Math.min(30,Math.floor(BOOK_BUDGET/n)));
+  var c=(n*per*P_BOOK + n*P_SUM + P_START)*100;
+  var txt=(c<10?c.toFixed(1):String(Math.round(c)));
+  return "البحث ده بيكلف حوالي "+txt+" سنت من رصيدك المجاني ("+n+" كلمة × "+per+" كتاب). الرصيد ٥ دولار كل شهر.";
+}
 function setConn(){
   var on=!!token;
   $("connPill").textContent = on ? "متوصل" : "مش متوصل";
@@ -224,7 +250,7 @@ function setConn(){
   if(on) $("tokMask").textContent = mask(token);
   goEl.disabled = !on || goEl.dataset.busy==="1";
   goHint.textContent = on
-    ? "كل بحث بيكلف حوالي ٣ سنت من رصيدك المجاني (٥ دولار كل شهر)."
+    ? costLine()
     : "من غير توكن، الزرار مش هيشتغل. اعملي الخطوة ١ الأول.";
   if(typeof ltSync==="function") ltSync();
 }
@@ -745,6 +771,44 @@ function ltFail(res,data){
   ltErr("أبيفاي رفضت الطلب (كود "+res.status+").",[m||t||"مفيش تفاصيل زيادة من السيرفر."]);
 }
 
+/* ---------- تشغيل أطول من ٥ دقايق: بنبدأ الجوب ونسأل عليه كل ٥ ثواني ---------- */
+function apifyFake(ok,status,obj){ return {ok:ok,status:status,text:function(){return Promise.resolve(JSON.stringify(obj));}}; }
+function apifyPoll(id,onStage,started){
+  if(Date.now()-started>288000){ var e=new Error("timeout"); e.name="AbortError"; return Promise.reject(e); }
+  return fetch("https://api.apify.com/v2/actor-runs/"+id+"?token="+encodeURIComponent(token))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var run=d&&d.data;
+      if(!run){ return apifyFake(false,500,d); }
+      if(run.status==="SUCCEEDED"){
+        return fetch("https://api.apify.com/v2/datasets/"+run.defaultDatasetId+"/items?format=json&clean=true&token="+encodeURIComponent(token))
+          .then(function(r2){ return r2.text().then(function(t2){ var arr=null; try{ arr=JSON.parse(t2); }catch(e){} return {ok:r2.ok,status:r2.status,text:function(){return Promise.resolve(JSON.stringify(arr));}}; }); });
+      }
+      if(run.status==="FAILED"||run.status==="ABORTED"||run.status==="TIMED-OUT"){
+        return apifyFake(false, run.status==="TIMED-OUT"?408:500, {error:{type:String(run.status).toLowerCase(),message:run.statusMessage||""}});
+      }
+      if(onStage){ onStage(run); }
+      return new Promise(function(ok){ setTimeout(ok,5000); }).then(function(){ return apifyPoll(id,onStage,started); });
+    });
+}
+function apifyRunLike(body,onStage){
+  var started=Date.now();
+  return fetch(ENDPOINT.replace("/run-sync-get-dataset-items","")+"/runs?maxTotalChargeUsd=0.06&timeout=280",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify(body)
+  }).then(function(res){
+    return res.text().then(function(t){
+      var d=null; try{ d=JSON.parse(t); }catch(e){}
+      if(!res.ok){ return apifyFake(false,res.status,d); }
+      var run=d&&d.data;
+      if(!run||!run.id){ return apifyFake(false,500,d); }
+      if(onStage){ onStage(run); }
+      return apifyPoll(run.id,onStage,started);
+    });
+  });
+}
+
 ltGoEl.addEventListener("click",function(){
   if(ltBusy) return;
   if(!token){ ltErr("محتاجة توكن Apify الأول.",["روحي على الخطوة ١ فوق، واعملي حساب مجاني وخدي التوكن، والصقيه."]); return; }
@@ -772,12 +836,7 @@ ltGoEl.addEventListener("click",function(){
   ltSetBusy(true,"بيدور");
   ltNote("بنجيب العناوين…");
 
-  fetch(ENDPOINT+"?format=json&clean=true",{
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-    body:JSON.stringify(body),
-    signal:ctl?ctl.signal:undefined
-  }).then(function(res){
+  apifyRunLike(body,function(run){ ltMsgEl.textContent="بيدور…"; }).then(function(res){
     if(timer) clearTimeout(timer);
     return res.text().then(function(txt){
       var data=null;
@@ -839,6 +898,352 @@ setConn();
     var d=JSON.parse(raw);
     if(d&&d.rows&&d.rows.length){ render(d.rows,{ts:d.ts}); }
   }catch(e){}
+})();
+})();
+</script>
+<script>
+/* ===== ٣. اكتشاف نيتشات: الأداة بتجيب الكلمات بنفسها ===== */
+(function(){
+"use strict";
+var APIFY="https://api.apify.com/v2";
+var ACTOR="memo23~kdp-niche-analyzer";
+var TOKEN_KEY="aya_apify_token";
+var K_SEEDS="aya_disc_seeds", K_LAST="aya_disc_last", K_QUEUE="aya_disc_queue", K_LEDGER="aya_disc_ledger", K_RUN="aya_disc_run", K_SEEN="aya_disc_seen";
+var P_BOOK=0.00115, P_SUM=0.002, P_START=0.00005;
+var MAX_SEEDS=6, BOOKS_PER=5, MAX_RUNS_DAY=3, RUN_CAP_USD=0.06, MONTH_CAP_USD=4;
+var DEFAULT_SEEDS="gratitude journal\nnurse planner\nlogbook\ncoloring book\nword search\nguest book";
+
+var $=function(id){return document.getElementById(id);};
+var seedsEl=$("discSeeds"), discGo=$("discGo"), discOut=$("discOut"), discMsg=$("discMsg"), discCap=$("discCap"), discCost=$("discCost");
+var storeEl=document.getElementById("store");
+var busy=false;
+
+function load(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function save(k,v){try{ if(v===null){localStorage.removeItem(k);} else {localStorage.setItem(k,v);} return true;}catch(e){return false;}}
+function getTok(){ return load(TOKEN_KEY)||""; }
+function el(t,c,x){var e=document.createElement(t); if(c){e.className=c;} if(x!==undefined){e.textContent=x;} return e;}
+function nInt(n){ return (n===null||n===undefined||isNaN(n))?null:Math.round(n).toLocaleString("en-US"); }
+function cents(usd){ var c=usd*100; var t=(c<10?c.toFixed(1):String(Math.round(c))); return t.replace(/\.0$/,""); }
+var SYM={USD:"$",EUR:"\u20ac",GBP:"\u00a3",JPY:"\u00a5",INR:"\u20b9",BRL:"R$",CAD:"CA$",AUD:"A$",MXN:"MX$",PLN:"z\u0142 "};
+function curSym(r){ var k=r&&r.currency?String(r.currency).toUpperCase():""; return SYM[k]||(k?k+" ":""); }
+
+function parseSeeds(){
+  var raw=String(seedsEl.value||"").split("\n");
+  var seen={}, out=[];
+  for(var i=0;i<raw.length;i++){
+    var s=raw[i].trim().replace(/\s+/g," ").toLowerCase();
+    if(s.length<2||seen[s]){continue;}
+    seen[s]=1; out.push(s);
+  }
+  return out.slice(0,MAX_SEEDS);
+}
+function estCost(n){ return n*BOOKS_PER*P_BOOK + n*P_SUM + P_START; }
+
+function ledger(){
+  var now=new Date();
+  var month=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  var day=month+"-"+String(now.getDate()).padStart(2,"0");
+  var d=null; try{ d=JSON.parse(load(K_LEDGER)||"null"); }catch(e){}
+  if(!d||d.month!==month){ d={month:month,spent:0,spentDay:0,day:day,runs:0}; }
+  if(d.day!==day){ d.day=day; d.runs=0; d.spentDay=0; }
+  return d;
+}
+function paintMeta(){
+  var seeds=parseSeeds();
+  var n=seeds.length||MAX_SEEDS;
+  discCost.textContent="الدورة دي: "+n+" كلمة × "+BOOKS_PER+" كتب = حوالي "+cents(estCost(n))+" سنت من رصيدك. الاقتراحات نفسها مجانية.";
+  var L=ledger();
+  discCap.textContent="الحد: "+MAX_RUNS_DAY+" دورات في اليوم، و"+cents(RUN_CAP_USD)+" سنت كحد أقصى للدورة. "
+    +"صرفت النهاردة "+(L.spentDay?cents(L.spentDay):"٠")+" سنت في "+L.runs+" دورة، والشهر ده "+(L.spent?cents(L.spent):"٠")+" سنت من "+MONTH_CAP_USD+" دولار.";
+  discGo.disabled = busy || !getTok() || seeds.length===0;
+  if(!getTok()){ discMsg.textContent="محتاجة توكن Apify من الخطوة ١ الأول."; }
+}
+
+/* ---- التشغيل: بنبدأ الجوب ونسأل عليه، مش بنعلّق الطلب ٥ دقايق ---- */
+function fake(ok,status,obj){ return {ok:ok,status:status,data:obj,text:function(){return Promise.resolve(JSON.stringify(obj));}}; }
+
+function pollRun(id,onStage,started){
+  if(Date.now()-started>288000){ var e=new Error("timeout"); e.name="AbortError"; return Promise.reject(e); }
+  return fetch(APIFY+"/actor-runs/"+id+"?token="+encodeURIComponent(getTok()))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var run=d&&d.data;
+      if(!run){ return fake(false,500,d); }
+      if(run.status==="SUCCEEDED"){
+        return fetch(APIFY+"/datasets/"+run.defaultDatasetId+"/items?format=json&clean=true&token="+encodeURIComponent(getTok()))
+          .then(function(r2){ return r2.text().then(function(t2){ var arr=null; try{ arr=JSON.parse(t2); }catch(e){} return {ok:r2.ok,status:r2.status,rows:arr,run:run,text:function(){return Promise.resolve(t2);}}; }); });
+      }
+      if(run.status==="FAILED"||run.status==="ABORTED"||run.status==="TIMED-OUT"){
+        return fake(false, run.status==="TIMED-OUT"?408:500, {error:{type:String(run.status).toLowerCase(),message:run.statusMessage||""}});
+      }
+      if(onStage){ onStage("بيدور… ("+Math.round((Date.now()-started)/1000)+" ثانية)"); }
+      return new Promise(function(ok){ setTimeout(ok,5000); }).then(function(){ return pollRun(id,onStage,started); });
+    });
+}
+
+function runActor(body,onStage,onStart){
+  var started=Date.now();
+  return fetch(APIFY+"/acts/"+ACTOR+"/runs?maxTotalChargeUsd="+RUN_CAP_USD+"&timeout=280",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+getTok()},
+    body:JSON.stringify(body)
+  }).then(function(res){
+    return res.text().then(function(t){
+      var d=null; try{ d=JSON.parse(t); }catch(e){}
+      if(!res.ok){ return fake(false,res.status,d); }
+      var run=d&&d.data;
+      if(!run||!run.id){ return fake(false,500,d); }
+      if(onStart){ onStart(run.id); }
+      return pollRun(run.id,onStage,started);
+    });
+  });
+}
+
+/* ---- الترتيب ---- */
+function reviewPts(m){ if(m===null||m===undefined) return null; if(m<50) return 100; if(m<150) return 80; if(m<400) return 60; if(m<1000) return 35; return 10; }
+function demandPts(b){ if(b===null||b===undefined) return null; if(b<=2000) return 100; if(b<=10000) return 70; if(b<=50000) return 40; if(b<=200000) return 10; return 0; }
+function pricePts(p,r){ if(p===null||p===undefined) return null; if(String(r.currency||"").toUpperCase()!=="USD") return null; if(p>=7.99) return 100; if(p>=4.99) return 60; return 20; }
+function scoreOf(r){
+  var parts=[];
+  function add(w,v){ if(v!==null&&v!==undefined){ parts.push([w,v]); } }
+  add(30, reviewPts(r.medianReviews));
+  add(20, r.sharePublishedLast12Months===undefined||r.sharePublishedLast12Months===null?null:r.sharePublishedLast12Months*100);
+  add(15, r.shareIndependentlyPublished===undefined||r.shareIndependentlyPublished===null?null:r.shareIndependentlyPublished*100);
+  add(15, demandPts(r.medianBsr));
+  add(10, pricePts(r.medianPrice,r));
+  if(!parts.length) return null;
+  var wsum=0, s=0;
+  for(var i=0;i<parts.length;i++){ wsum+=parts[i][0]; s+=parts[i][0]*parts[i][1]; }
+  return Math.round(s/wsum);
+}
+function pillFor(score){
+  if(score===null) return {ar:"بيانات قليلة",cls:"off"};
+  if(score>=65) return {ar:"فرصة قوية",cls:"on"};
+  if(score>=45) return {ar:"تستاهل نظرة",cls:"off"};
+  if(score>=25) return {ar:"منافسة",cls:"off"};
+  return {ar:"ضعيفة",cls:"off"};
+}
+function statBox(k,v,note){
+  var d=el("div","stat");
+  d.appendChild(el("span","k",k));
+  var vv=el("span","v");
+  vv.appendChild(document.createTextNode(v===null?"—":v));
+  if(note&&v!==null){ vv.appendChild(el("small",null," "+note)); }
+  d.appendChild(vv);
+  return d;
+}
+
+/* ---- العرض ---- */
+function toAnalyzer(kw){
+  var box=document.getElementById("kw");
+  if(!box) return;
+  var lines=String(box.value||"").split("\n").map(function(s){return s.trim();}).filter(function(s){return s.length>0;});
+  if(lines.indexOf(kw)<0){ lines.push(kw); }
+  box.value=lines.join("\n");
+  try{ box.dispatchEvent(new Event("input")); }catch(e){}
+  box.scrollIntoView({behavior:"smooth",block:"center"});
+  box.focus({preventScroll:true});
+}
+
+function render(payload){
+  discOut.textContent="";
+  var rows=payload.rows||[];
+  if(!rows.length){ discOut.appendChild(el("p","hint","مفيش نتايج.")); return; }
+  var head=el("p","sub","آخر اكتشاف: "+new Date(payload.ts).toLocaleString("ar-EG-u-nu-latn",{dateStyle:"short",timeStyle:"short"})+" — "+rows.length+" كلمة، والترتيب بالأسهل الأول");
+  head.style.margin="4px 2px 10px";
+  discOut.appendChild(head);
+
+  rows.forEach(function(r){
+    var s=scoreOf(r), p=pillFor(s);
+    var card=el("div","niche");
+    var top=el("div","top");
+    var left=el("div");
+    left.appendChild(el("div","kw",r.keyword||""));
+    var meta=(r.resultCount!==null&&r.resultCount!==undefined?nInt(r.resultCount)+(r.resultCountIsLowerBound?"+":"")+" نتيجة":"")+" · "+(r.booksAnalyzed||0)+" كتاب · "+(r.marketplace||"");
+    left.appendChild(el("div","meta",meta));
+    top.appendChild(left);
+    top.appendChild(el("span","pill "+p.cls, s===null?"—":String(s)+" · "+p.ar));
+    card.appendChild(top);
+
+    var g=el("div","stats");
+    g.appendChild(statBox("مراجعات وسيطة", nInt(r.medianReviews)));
+    g.appendChild(statBox("كتب مستقلة", r.shareIndependentlyPublished===null||r.shareIndependentlyPublished===undefined?null:Math.round(r.shareIndependentlyPublished*100)+"%"));
+    g.appendChild(statBox("جديدة آخر سنة", r.sharePublishedLast12Months===null||r.sharePublishedLast12Months===undefined?null:Math.round(r.sharePublishedLast12Months*100)+"%"));
+    g.appendChild(statBox("BSR وسيط", nInt(r.medianBsr), "تقديري"));
+    g.appendChild(statBox("السعر الوسيط", r.medianPrice===null||r.medianPrice===undefined?null:curSym(r)+Number(r.medianPrice).toFixed(2)));
+    card.appendChild(g);
+
+    if(r.booksWithBsr!==undefined && r.booksWithBsr!==null && r.booksWithBsr<5){
+      card.appendChild(el("p","hint","الكتب اللي فيها BSR قليلة ("+r.booksWithBsr+")، فالترتيب مش ثابت. جربيها لوحدها لو عاجبتك."));
+    }
+
+    var b=el("button","ghost","حلّلي الكلمة دي في الخطوة ٢");
+    b.type="button";
+    b.style.margin="10px 0 0";
+    b.addEventListener("click",function(){ toAnalyzer(r.keyword||""); });
+    card.appendChild(b);
+    discOut.appendChild(card);
+  });
+
+  var q=queueList();
+  if(q.length){
+    var nb=el("button","ghost","دوري على "+Math.min(MAX_SEEDS,q.length)+" تانيين من الاقتراحات");
+    nb.type="button";
+    nb.style.margin="6px 0 0";
+    nb.addEventListener("click",function(){
+      var next=q.slice(0,MAX_SEEDS).map(function(x){return x.kw;});
+      seedsEl.value=next.join("\n");
+      paintMeta();
+      start(next);
+    });
+    discOut.appendChild(nb);
+  }
+}
+
+function queueList(){
+  var q=null; try{ q=JSON.parse(load(K_QUEUE)||"null"); }catch(e){}
+  if(!q||!q.items) return [];
+  return q.items.filter(function(x){ return x && x.kw; });
+}
+function pushQueue(sugMap, measured, rows){
+  var seen=null; try{ seen=JSON.parse(load(K_SEEN)||"null"); }catch(e){}
+  if(!seen||typeof seen!=="object"){ seen={}; }
+  measured.forEach(function(k){ seen[k]=1; });
+  var items=[];
+  for(var phrase in sugMap){
+    if(!Object.prototype.hasOwnProperty.call(sugMap,phrase)) continue;
+    if(seen[phrase]) continue;
+    items.push({kw:phrase, n:sugMap[phrase]});
+  }
+  items.sort(function(a,b){ return b.n-a.n || a.kw.length-b.kw.length; });
+  save(K_SEEN, JSON.stringify(seen));
+  save(K_QUEUE, JSON.stringify({ts:Date.now(), items:items.slice(0,200)}));
+}
+
+/* ---- الدورة ---- */
+function start(seeds){
+  if(busy) return;
+  if(!getTok()){ discMsg.textContent="محتاجة توكن Apify من الخطوة ١ الأول."; return; }
+  if(!seeds||!seeds.length){ discMsg.textContent="اكتبي كلمة واحدة على الأقل."; return; }
+  var L=ledger();
+  if(L.runs>=MAX_RUNS_DAY){ discMsg.textContent="وصلتي لحد "+MAX_RUNS_DAY+" دورات في اليوم. جربي بكرة عشان الرصيد يكفي الشهر كله."; return; }
+  if(L.spent+estCost(seeds.length)>MONTH_CAP_USD){ discMsg.textContent="الرصيد الشهري على وشك يخلص. استني أول الشهر الجديد."; return; }
+
+  var body={
+    keywords:seeds,
+    marketplaces:[storeEl.value],
+    departments:["books"],
+    maxBooksPerKeyword:BOOKS_PER,
+    maxNiches:seeds.length,
+    fetchBookDetails:true,
+    includeSponsored:false,
+    includeAutocompleteSuggestions:true,
+    maxSuggestionsPerKeyword:10,
+    compact:true,
+    excludeEmptyFields:true
+  };
+
+  busy=true; paintMeta();
+  discMsg.textContent="بنبدأ الدورة…";
+  discOut.textContent="";
+  discOut.appendChild(el("p","hint","بندور دلوقتي. الصفحة بتسأل أبيفاي كل ٥ ثواني، فلو قفلتي الشاشة أو خرجتي من المتصفح ترجعي تلاقيها مكمّلة."));
+  runActor(body,function(stage){ discMsg.textContent=stage; },function(id){ save(K_RUN, JSON.stringify({id:id,seeds:seeds,ts:Date.now()})); }).then(function(res){
+    if(!res.ok){ fail(res); return; }
+    var rows=(res.rows||[]).filter(function(r){ return r && r.recordType==="niche"; });
+    if(!rows.length){
+      discMsg.textContent="";
+      discOut.textContent="";
+      discOut.appendChild(el("p","hint","مفيش نتايج رجعت. جربي كلمات أوضح أو سوق تاني."));
+      return;
+    }
+    rows.sort(function(a,b){ var sa=scoreOf(a), sb=scoreOf(b); return (sb===null?-1:sb)-(sa===null?-1:sa); });
+    var sugMap={};
+    rows.forEach(function(r){
+      (r.autocompleteSuggestions||[]).forEach(function(s){ var k=String(s).toLowerCase().trim(); if(k){ sugMap[k]=(sugMap[k]||0)+1; } });
+    });
+    var payload={ts:Date.now(), mp:storeEl.value, rows:rows};
+    save(K_LAST, JSON.stringify(payload));
+    pushQueue(sugMap, seeds, rows);
+
+    var spent=estCost(seeds.length);
+    var real=res.run&&res.run.usageTotalUsd;
+    if(typeof real==="number"&&real>0){ spent=real; }
+    var L2=ledger(); L2.runs+=1; L2.spent+=spent; L2.spentDay=(L2.spentDay||0)+spent; saveLedger(L2);
+    save(K_RUN,null);
+    discMsg.textContent="خلصت. الدورة كلفت حوالي "+cents(spent)+" سنت.";
+    render(payload);
+    paintMeta();
+    discOut.scrollIntoView({behavior:"smooth",block:"start"});
+  }).catch(function(err){
+    save(K_RUN,null);
+    if(err&&err.name==="AbortError"){ discMsg.textContent="الدورة خدت أكتر من ٥ دقايق. قللي الكلمات وجربي تاني."; }
+    else{ discMsg.textContent="مش قادر أوصل لأبيفاي. اتأكدي إن النت شغال."; }
+  }).then(function(){ busy=false; paintMeta(); });
+}
+
+function saveLedger(d){ save(K_LEDGER, JSON.stringify(d)); }
+
+function fail(res){
+  var e=(res&&res.data&&res.data.error)||{}, t=String(e.type||""), m=String(e.message||"");
+  var box=el("div","err");
+  var p=el("p");
+  if(res&&res.status===401){
+    p.appendChild(el("b",null,"التوكن غلط أو اتلغى."));
+    box.appendChild(p);
+    box.appendChild(el("p",null,"روحي console.apify.com ← Settings ← Integrations، اعملي توكن جديد، والصقيه في الخطوة ١."));
+  }else if(res&&res.status===402||res&&res.status===403){
+    p.appendChild(el("b",null,"الرصيد خلص أو الحساب مش مسموح له."));
+    box.appendChild(p);
+    box.appendChild(el("p",null,"افتحي console.apify.com وشوفي Billing. الرصيد المجاني بيتجدد أول كل شهر."));
+  }else if(res&&res.status===408){
+    p.appendChild(el("b",null,"الدورة خدت أكتر من ٥ دقايق ووقفت."));
+    box.appendChild(p);
+    box.appendChild(el("p",null,"قللي عدد الكلمات لـ ٣ وجربي تاني."));
+  }else{
+    p.appendChild(el("b",null,"أبيفاي رفضت الطلب"+(res&&res.status?" (كود "+res.status+")":"")+"."));
+    box.appendChild(p);
+    box.appendChild(el("p",null,m||t||"مفيش تفاصيل زيادة من السيرفر."));
+  }
+  discOut.textContent="";
+  discOut.appendChild(box);
+  discMsg.textContent="";
+}
+
+/* ---- البداية ---- */
+seedsEl.value = load(K_SEEDS) || DEFAULT_SEEDS;
+seedsEl.addEventListener("input",function(){ save(K_SEEDS,seedsEl.value); paintMeta(); });
+discGo.addEventListener("click",function(){ start(parseSeeds()); });
+document.getElementById("store").addEventListener("change",function(){ paintMeta(); });
+paintMeta();
+
+(function(){
+  var raw=load(K_LAST);
+  if(!raw) return;
+  try{
+    var d=JSON.parse(raw);
+    if(d&&d.rows&&d.rows.length){ render(d); }
+  }catch(e){}
+})();
+
+/* لو قفلتي الصفحة والدورة شغالة، نكمّل نسأل عليها */
+(function(){
+  var raw=load(K_RUN);
+  if(!raw) return;
+  var d=null;
+  try{ d=JSON.parse(raw); }catch(e){ return; }
+  if(!d||!d.id||!d.ts||Date.now()-d.ts>30*60*1000){ save(K_RUN,null); return; }
+  discMsg.textContent="في دورة بدأت قبل كده، بنسأل عليها…";
+  busy=true; paintMeta();
+  pollRun(d.id,function(s){ discMsg.textContent=s; },d.ts).then(function(res){
+    save(K_RUN,null); busy=false; paintMeta();
+    if(!res||!res.ok||!res.rows){ return; }
+    var rows=(res.rows||[]).filter(function(r){ return r&&r.recordType==="niche"; });
+    if(!rows.length){ return; }
+    rows.sort(function(a,b){ var sa=scoreOf(a),sb=scoreOf(b); return (sb===null?-1:sb)-(sa===null?-1:sa); });
+    var p={ts:Date.now(),mp:storeEl.value,rows:rows};
+    save(K_LAST,JSON.stringify(p));
+    render(p);
+  }).catch(function(){ save(K_RUN,null); busy=false; paintMeta(); });
 })();
 })();
 </script>
